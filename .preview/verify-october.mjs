@@ -90,12 +90,35 @@ for (const row of twoLedger.alipayTransactions) assert.ok(markdown.includes(row.
 assert.equal(markdown.includes("待补账单"), false);
 assert.equal(markdown.includes("需要确认的去重事项"), false);
 
+const novemberSource = await fs.readFile("november-two-alipay-data.js", "utf8");
+const novemberRows = vm.runInNewContext(`${novemberSource}\nnovemberTwoAlipayTransactions;`);
+const novemberReport = vm.runInNewContext(`${novemberSource}\nsummarizeNovemberTwoAlipay();`);
+assert.deepEqual(JSON.parse(JSON.stringify(novemberReport)), {
+  rawCount:40, expenseCount:32, totalCents:159084, fixedCents:20000, dailyCents:139084,
+  repaymentCents:111286, failedRepaymentCents:111286, zeroMedicalCount:5,
+  mastercardCents:51385, mastercardCount:15, scope:"仅2号11月支付宝，其他渠道、1号及其余固定支出待补充"
+});
+assert.equal(new Set(novemberRows.map(row => `${row.direction}:${row.transactionId}`)).size, 40);
+assert.equal(novemberRows.filter(row => row.transactionId === "20261102484136532381").length, 2);
+assert.ok(novemberRows.filter(row => row.sourceCategory === "信用借还" || row.cents === 0).every(row => row.includedCents === 0 && row.budgetCents === 0));
+assert.equal(novemberRows.filter(row => row.fixedKey).length, 2);
+assert.ok(novemberRows.filter(row => row.fixedKey).every(row => row.budgetCents === 0 && row.includedCents === 10000));
+assert.equal(novemberRows.find(row => row.party.includes("河南")).budgetCents, 5000);
+assert.equal(novemberRows.find(row => row.party === "抖音电商商家").sourceCategory, "文化休闲");
+assert.equal(novemberRows.find(row => row.party === "抖音电商商家").category, "日用百货");
+for (const row of novemberRows) assert.ok(markdown.includes(row.transactionId), row.transactionId);
+for (const amount of ["1,590.84", "1,390.84", "513.85", "1,112.86"]) assert.ok(markdown.includes(amount), amount);
+
 const browser = await chromium.launch({headless:true, executablePath:"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve("index.html")).href);
+  assert.equal(await page.locator("#month-select").inputValue(), "2026-11");
+  assert.equal(await page.locator("#view-november").isVisible(), true);
+  assert.equal(await page.locator("#november-total").innerText(), "¥1,590.84");
+  await page.selectOption("#month-select", "2026-10");
   await page.locator("#october-total").getByText("¥23,224.95", {exact:true}).waitFor();
   assert.equal(await page.locator("#october-fixed").innerText(), "¥14,016.17");
   assert.match(await page.locator("#view-october").innerText(), /固定社保3,428.17元/);
@@ -260,7 +283,44 @@ try {
   await page.locator("[data-view=overview]").click();
   await page.locator("#view-october details summary").click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await page.selectOption("#month-select", "2026-11");
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator("[data-view=overview]").click();
+  assert.equal(await page.locator("#view-november").isVisible(), true);
+  assert.equal(await page.locator("#view-october").isVisible(), false);
+  assert.equal(await page.locator("#november-fixed").innerText(), "¥200");
+  assert.equal(await page.locator("#november-daily").innerText(), "¥1,390.84");
+  assert.equal(await page.locator("#november-mastercard").innerText(), "¥513.85");
+  const novemberCategories = await page.locator("#november-category-bars .category-amount").allTextContents();
+  assert.equal(novemberCategories.reduce((sum, value) => sum + Math.round(Number(value.replace(/[¥,]/g, ""))*100), 0), 159084);
+  assert.match(await page.locator("#view-november").innerText(), /不代表11月全家总支出/);
+  await page.screenshot({path:".preview/november-desktop.png",fullPage:true});
+  await page.locator("#november-details-button").click();
+  assert.equal(await page.locator("#expense-table-body tr").count(), 40);
+  assert.match(await page.locator("#table-summary").innerText(), /正额消费32笔/);
+  assert.match(await page.locator("#expense-table-body").innerText(), /失败还款/);
+  await verifyPerson("person-two", 139084);
+  assert.equal(await page.locator("#person-summary-body tr").count(), 30);
+  await verifyCategory("餐饮", 20985);
+  await verifyCategory("居住", 25000);
+  await page.locator("[data-view=person-one]").click();
+  assert.equal(await page.locator("#person-summary-total").innerText(), "—");
+  assert.match(await page.locator("#person-summary-count").innerText(), /待提供/);
+  assert.match(await page.locator("#person-summary-note").innerText(), /不代表实际支出为零/);
+  await page.locator("[data-view=fixed]").click();
+  assert.equal(await page.locator(".fixed-item").count(), 1);
+  assert.match(await page.locator("#fixed-total").innerText(), /仅已录固定项/);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({width,height:844});
+    for (const view of ["overview", "details", "person-one", "person-two", "fixed"]) {
+      await page.locator(`[data-view=${view}]`).click();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `November ${view} at ${width}`);
+    }
+    await page.locator("[data-view=overview]").click();
+    await page.screenshot({path:`.preview/november-${width}.png`,fullPage:true});
+  }
   assert.equal(errors.length,0,errors.join("\n"));
+  console.log("PASS: November 40 raw records, repayments excluded, fixed electricity counted once, partial-month scope, personal filters, all month regressions and mobile layouts.");
   console.log("PASS: 85 WeChat source rows, family-card exclusions, full/partial refund accounting, fixed phone deduplication, 78 Mastercard charges/2 refunds, 26 Alipay rows, October totals/categories, 21 bank balances, MD figures, September/month navigation, 390px/320px layout, no runtime errors.");
 } finally {
   await browser.close();

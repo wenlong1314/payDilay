@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="2026年9月及10月家庭支出，1号、2号账单与MASTERCARD(7899)待核对记录">
+  <meta name="description" content="2026年9月至11月家庭支出，1号、2号账单及退款、固定项目核对记录">
   <title>家庭支出账本</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +57,7 @@
         <div class="header-actions">
           <label class="month-control" for="month-select">统计月份
             <select id="month-select">
+              <option value="2026-11">2026年11月 · 仅2号支付宝</option>
               <option value="2026-10">2026年10月 · 微信已更新</option>
               <option value="2026-09">2026年9月</option>
             </select>
@@ -66,6 +67,33 @@
         </button>
         </div>
       </header>
+
+      <section class="view" id="view-november" aria-labelledby="november-title" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">2026年11月 · 部分账单</p><h2 id="november-title">2号支付宝支出汇总</h2></div>
+          <button class="print-button" type="button" id="november-details-button">查看全部40条记录</button>
+        </div>
+        <p class="audit-intro">目前仅录入2号支付宝，1号、微信、银行卡及其余固定支出待补充。下方为本次已录金额，不代表11月全家总支出；未提供的账单不视为零支出。</p>
+        <div class="metric-grid" aria-label="11月本次已录汇总">
+          <article class="metric-card metric-total"><span class="metric-label">本次已录支出合计</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">仅2号支付宝消费，不含还款</span></article>
+          <article class="metric-card"><span class="metric-label">已录固定支出</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">仅北京电费，其他固定项目待补充</span></article>
+          <article class="metric-card"><span class="metric-label">1号非固定支出</span><strong class="metric-value">—</strong><span class="metric-note">尚未提供</span></article>
+          <article class="metric-card"><span class="metric-label">2号已录非固定支出</span><strong class="metric-value" id="november-daily"></strong><span class="metric-note">仅支付宝，已扣除固定电费</span></article>
+        </div>
+        <p class="summary-equation" id="november-summary-equation"></p>
+        <div class="person-summary-grid">
+          <section class="panel" aria-labelledby="november-category-title">
+            <div class="section-heading"><h3 id="november-category-title">已录支出分类 · 含固定</h3></div>
+            <div class="category-bars" id="november-category-bars"></div>
+          </section>
+          <section class="panel" aria-labelledby="november-review-title">
+            <div class="section-heading"><h3 id="november-review-title">核对说明</h3></div>
+            <p id="november-audit"></p>
+            <p>河南电费50元暂列非固定居住支出，是否属于已有固定电费待核对。欧莱雅536元按商品暂归日用百货，原始分类保留。2号个人好医保25.42元暂保留，不直接认定与父母医保重复。</p>
+            <p>Mastercard(7899)本次支付宝消费：<strong id="november-mastercard"></strong>，已含在合计中，不再另加；此数不代表整张卡的完整账单。</p>
+          </section>
+        </div>
+      </section>
 
       <section class="view" id="view-october" aria-labelledby="october-title" hidden>
         <div class="section-heading">
@@ -264,7 +292,7 @@
           <div><p class="eyebrow" id="person-summary-month"></p><h2 id="person-summary-title"></h2></div>
         </div>
         <article class="person-total-card">
-          <span class="metric-label">当月非固定支出合计</span>
+          <span class="metric-label" id="person-total-label">当月非固定支出合计</span>
           <strong class="metric-value" id="person-summary-total"></strong>
           <p id="person-summary-note"></p>
         </article>
@@ -316,6 +344,7 @@
   <script src="october-wechat-data.js"></script>
   <script src="october-two-data.js"></script>
   <script src="september-one-alipay-data.js"></script>
+  <script src="november-two-alipay-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

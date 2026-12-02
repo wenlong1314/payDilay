@@ -99,6 +99,7 @@ function renderPayments() {
 }
 
 function selectedFixedExpenses(month = document.getElementById("month-select").value) {
+  if (month === "2026-11") return fixedExpenses.filter(item => item.item === "电费").map(item => ({...item, amount: summarizeNovemberTwoAlipay().fixedCents / 100}));
   if (month !== "2026-10") return fixedExpenses;
   return fixedExpenses.map(item => ({...item, amount: item.item === "1号社保"
     ? octoberLedger.socialSecurityCents / 100
@@ -107,7 +108,7 @@ function selectedFixedExpenses(month = document.getElementById("month-select").v
 
 function renderFixedList() {
   const rows = selectedFixedExpenses();
-  document.getElementById("fixed-total").textContent = `${formatMoney(rows.reduce((sum, row) => sum + row.amount, 0))} / 月`;
+  document.getElementById("fixed-total").textContent = `${formatMoney(rows.reduce((sum, row) => sum + row.amount, 0))}${document.getElementById("month-select").value === "2026-11" ? " · 仅已录固定项" : " / 月"}`;
   document.getElementById("fixed-list").innerHTML = rows.map(item => `
     <article class="fixed-item">
       <span class="fixed-icon" aria-hidden="true"><i data-lucide="${item.icon}"></i></span>
@@ -126,6 +127,10 @@ function getExpenseRows(filter) {
 }
 
 function renderTable(filter = "all") {
+  if (document.getElementById("month-select").value === "2026-11") {
+    renderNovemberTable();
+    return;
+  }
   const october = document.getElementById("month-select").value === "2026-10";
   document.querySelector("#view-details .eyebrow").textContent = october ? "2026 年 10 月 · 微信已补齐，亲属卡及退款已剔除" : "2026 年 9 月";
   document.querySelector(".filter-group").hidden = october;
@@ -168,6 +173,10 @@ function renderTable(filter = "all") {
 }
 
 function getPersonExpenseRows(owner, month) {
+  if (month === "2026-11") return owner === "1号" ? [] : novemberTwoAlipayTransactions.filter(row => row.budgetCents > 0).map(row => ({
+    date: row.date, item: row.party, channel: "支付宝", category: row.category, cents: row.budgetCents,
+    note: `${row.description}；付款方式：${row.payment}；${row.note}`
+  }));
   if (month !== "2026-10") {
     return dailyExpenses.filter(row => row.owner === owner).map(row => ({
       date: row.date || "未提供", item: row.item, channel: row.payment, category: row.category,
@@ -218,10 +227,14 @@ function renderPersonSummary(owner, month) {
   document.getElementById("person-category-filter").innerHTML = '<option value="all">全部类别</option>'
     + categories.map(category => `<option value="${escapeText(category)}">${escapeText(category)}</option>`).join("");
   const total = rows.reduce((sum, row) => sum + row.cents, 0);
-  document.getElementById("person-summary-month").textContent = month === "2026-10" ? "2026 年 10 月" : "2026 年 9 月";
+  document.getElementById("person-summary-month").textContent = formatMonthLabel(month);
   document.getElementById("person-summary-title").textContent = `${owner}非固定支出总结`;
-  document.getElementById("person-summary-total").textContent = formatMoney(total / 100);
-  document.getElementById("person-summary-note").textContent = month === "2026-10"
+  document.getElementById("person-total-label").textContent = month === "2026-11" ? "当月已录非固定支出 · 账单待补齐" : "当月非固定支出合计";
+  document.getElementById("person-summary-total").textContent = month === "2026-11" && owner === "1号" ? "—" : formatMoney(total / 100);
+  document.getElementById("person-summary-note").textContent = month === "2026-11"
+    ? owner === "1号" ? "尚未提供1号11月账单，暂无记录不代表实际支出为零。"
+      : "目前仅录入支付宝。两笔北京电费共200元计入固定，不在本页叠加；花呗成功还款1112.86元及同额失败记录不计消费。河南电费50元暂列非固定待核对，微信及银行卡待补齐，信用卡付款不另加。"
+    : month === "2026-10"
     ? owner === "1号"
       ? "当前仅统计银行卡去重后支出 + 微信汇总，支付宝新明细尚待合并。中融3775.51元已更正为抖音还款，与支付宝花呗分开；抖音及信用卡还款按付款月计入一次，不代表原消费均发生于10月。固定项、黄金定投及往返转账已剔除。"
       : "支付宝与微信按最新明细统计。已剔除亲属卡、全额退款、固定项及重复泰康医保，部分退款按净额计入；美团旧汇总不再叠加。花呗及信用购订单已计入，之后还款不可再次计入。"
@@ -240,6 +253,10 @@ function renderPersonSummary(owner, month) {
     `).join("");
   }
   renderPersonDetails();
+  if (month === "2026-11" && owner === "1号") {
+    document.getElementById("person-summary-count").textContent = "账单待提供";
+    document.getElementById("person-summary-body").innerHTML = '<tr><td colspan="6">尚未提供1号11月账单</td></tr>';
+  }
 }
 
 const viewTitles = {
@@ -251,11 +268,15 @@ const viewTitles = {
   "person-two": "2号非固定支出总结"
 };
 
+function formatMonthLabel(month) { return `${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月`; }
+
 function showView(target) {
-  const october = document.getElementById("month-select").value === "2026-10";
-  const monthLabel = october ? "2026 年 10 月" : "2026 年 9 月";
+  const month = document.getElementById("month-select").value;
+  const october = month === "2026-10";
+  const november = month === "2026-11";
+  const monthLabel = formatMonthLabel(month);
   const personOwner = target === "person-one" ? "1号" : target === "person-two" ? "2号" : null;
-  const viewId = personOwner ? "view-person-summary" : october && target === "overview" ? "view-october" : `view-${target}`;
+  const viewId = personOwner ? "view-person-summary" : november && target === "overview" ? "view-november" : october && target === "overview" ? "view-october" : `view-${target}`;
   if (personOwner) renderPersonSummary(personOwner, document.getElementById("month-select").value);
   document.querySelectorAll(".nav-item").forEach(item => {
     const active = item.dataset.view === target;
@@ -268,10 +289,10 @@ function showView(target) {
     view.classList.toggle("is-visible", active);
     view.hidden = !active;
   });
-  document.getElementById("page-title").textContent = october && target === "overview" ? "10月支出汇总" : viewTitles[target];
+  document.getElementById("page-title").textContent = november && target === "overview" ? "11月已录支出" : october && target === "overview" ? "10月支出汇总" : viewTitles[target];
   document.getElementById("month-caption").textContent = `家庭支出 · ${monthLabel}`;
   document.getElementById("sidebar-month").textContent = monthLabel;
-  document.getElementById("fixed-caption").textContent = october ? "10月社保和小班费已替换，重复泰康医保已剔除" : "9月固定支出";
+  document.getElementById("fixed-caption").textContent = november ? "11月仅录入北京电费200元，其余固定项目待补充" : october ? "10月社保和小班费已替换，重复泰康医保已剔除" : "9月固定支出";
   renderFixedList();
   if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
   const filter = document.querySelector(".filter-button.is-active").dataset.filter;
@@ -288,6 +309,38 @@ document.getElementById("month-select").addEventListener("change", () => {
   showView(document.querySelector(".nav-item.is-active").dataset.view);
 });
 document.getElementById("october-details-button").addEventListener("click", () => showView("details"));
+document.getElementById("november-details-button").addEventListener("click", () => showView("details"));
+
+function renderNovemberTable() {
+  const report = summarizeNovemberTwoAlipay();
+  document.querySelector("#view-details .eyebrow").textContent = "2026 年 11 月 · 仅2号支付宝，其他账单待补充";
+  document.querySelector(".filter-group").hidden = true;
+  document.getElementById("details-title").textContent = "2号支付宝 · 全部原始记录";
+  document.querySelector(".expense-table thead").innerHTML = '<tr><th>日期/项目</th><th>处理/类别</th><th>归属</th><th>付款方式</th><th class="amount-cell">原始/计入金额</th><th>核对说明</th></tr>';
+  document.getElementById("expense-table-body").innerHTML = novemberTwoAlipayTransactions.map(row => `
+    <tr><td>${escapeText(row.date)}<br>${escapeText(row.party)}</td><td>${escapeText(row.treatment)}<br>${escapeText(row.category)}</td><td>2号</td>
+    <td>支付宝 · ${escapeText(row.payment || "未列")}</td><td class="amount-cell">原始：${formatMoney(row.cents / 100)}<br>计入：${formatMoney(row.includedCents / 100)}</td>
+    <td>${escapeText(row.description)}<br>原分类：${escapeText(row.sourceCategory)}；${escapeText(row.direction)}；${escapeText(row.status)}<br>交易号：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
+  `).join("");
+  document.getElementById("table-summary").textContent = `原始${report.rawCount}条，正额消费${report.expenseCount}笔，共${formatMoney(report.totalCents / 100)} = 已录固定${formatMoney(report.fixedCents / 100)} + 2号非固定${formatMoney(report.dailyCents / 100)}。成功还款${formatMoney(report.repaymentCents / 100)}、失败还款、零元医保及零元退款不计消费。仅为本次支付宝账单，不是11月全家总额。`;
+}
+
+function renderNovember() {
+  const report = summarizeNovemberTwoAlipay();
+  for (const [id, cents] of [["november-total", report.totalCents], ["november-fixed", report.fixedCents], ["november-daily", report.dailyCents], ["november-mastercard", report.mastercardCents]]) {
+    document.getElementById(id).textContent = formatMoney(cents / 100);
+  }
+  document.getElementById("november-summary-equation").textContent = `本次已录 ${formatMoney(report.totalCents / 100)} = 已录固定 ${formatMoney(report.fixedCents / 100)} + 2号已录非固定 ${formatMoney(report.dailyCents / 100)}；1号及其余账单待补充。`;
+  document.getElementById("november-audit").textContent = `保留${report.rawCount}条原始记录，${report.expenseCount}笔正额消费。成功花呗还款${formatMoney(report.repaymentCents / 100)}不计消费；同额失败还款不计实际支出。5条零元医保与1条零元医保退款保留，不影响合计。`;
+  const grouped = new Map();
+  novemberTwoAlipayTransactions.filter(row => row.includedCents > 0).forEach(row => grouped.set(row.category, (grouped.get(row.category) || 0) + row.includedCents));
+  const sorted = [...grouped].sort((a, b) => b[1] - a[1]);
+  document.getElementById("november-category-bars").innerHTML = sorted.map(([category, cents]) => `
+    <div class="category-row"><span class="category-name">${escapeText(category)}</span>
+    <span class="category-track" aria-hidden="true"><span class="category-fill" style="width:${cents / sorted[0][1] * 100}%;background:var(--green)"></span></span>
+    <span class="category-amount">${formatMoney(cents / 100)}</span></div>
+  `).join("");
+}
 
 function renderOctober() {
   const report = summarizeOctober();
@@ -339,5 +392,6 @@ renderPayments();
 renderSeptemberOverview();
 renderFixedList();
 renderOctober();
+renderNovember();
 showView("overview");
 if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
