@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="2026年9月至11月家庭支出，1号、2号账单及退款、固定项目核对记录">
+  <meta name="description" content="2026年9月至12月家庭支出，1号、2号账单及退款、固定项目核对记录">
   <title>家庭支出账本</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,8 @@
         <div class="header-actions">
           <label class="month-control" for="month-select">统计月份
             <select id="month-select">
-              <option value="2026-11">2026年11月 · 2号支付宝/微信</option>
+              <option value="2026-12">2026年12月 · 部分记录</option>
+              <option value="2026-11" selected>2026年11月 · 双方支付宝/微信</option>
               <option value="2026-10">2026年10月 · 微信已更新</option>
               <option value="2026-09">2026年9月</option>
             </select>
@@ -68,19 +69,34 @@
         </div>
       </header>
 
+      <section class="view" id="view-december" aria-labelledby="december-title" hidden>
+        <div class="section-heading"><div><p class="eyebrow">2026年12月 · 仅12月1日部分记录</p><h2 id="december-title">12月已录支出</h2></div>
+          <button class="print-button" type="button" id="december-details-button">查看4条记录</button></div>
+        <p class="audit-intro">本次附带的12月记录已单独保存，不混入11月。仅录入支付宝消费139元与亲属卡消费60元，后者只归2号展示；其余消费和固定项目待补充，暂无固定记录不代表零支出。</p>
+        <div class="metric-grid">
+          <article class="metric-card metric-total"><span class="metric-label">本次已录合计</span><strong class="metric-value" id="december-total"></strong><span class="metric-note">部分记录，非全家完整总额</span></article>
+          <article class="metric-card"><span class="metric-label">已录固定支出</span><strong class="metric-value">—</strong><span class="metric-note">待提供，不沿用历史固定总额</span></article>
+          <article class="metric-card"><span class="metric-label">1号已录非固定</span><strong class="metric-value" id="december-one"></strong><span class="metric-note">支付宝消费</span></article>
+          <article class="metric-card"><span class="metric-label">2号已录非固定</span><strong class="metric-value" id="december-two"></strong><span class="metric-note">亲属卡只计一次</span></article>
+        </div>
+        <p class="summary-equation" id="december-summary-equation"></p>
+        <section class="panel"><h3>核对说明</h3><p>花呗还款5,233.02元单列为还款，不计消费；12月账单还款不代表12月消费。余额宝收益0.99元不计消费，也不抵减本月支出。亲属卡60元来源于1号付款方流水，按要求归2号，后续收到2号同号记录不可重复添加。</p></section>
+      </section>
+
       <section class="view" id="view-november" aria-labelledby="november-title" hidden>
         <div class="section-heading">
-          <div><p class="eyebrow">2026年11月 · 部分账单</p><h2 id="november-title">2号支付宝与微信支出汇总</h2></div>
-          <button class="print-button" type="button" id="november-details-button">查看全部82条记录</button>
+          <div><p class="eyebrow">2026年11月 · 其他渠道仍待补充</p><h2 id="november-title">1号、2号支付宝与微信支出汇总</h2></div>
+          <button class="print-button" type="button" id="november-details-button">查看流水与去重记录</button>
         </div>
-        <p class="audit-intro">已录入2号支付宝与微信，1号、其他渠道及其余固定支出待补充。下方金额包含已提供流水及沿用的父母医保150元标准，不代表11月全家总支出；未提供的账单不视为零支出。</p>
+        <p class="audit-intro">已录入1号与2号支付宝、微信，其他渠道及其余固定支出待补充。下方按月计支出，包含沿用的父母医保150元标准，不代表11月全家总支出；未提供的账单不视为零。12月1日的4条记录已移至12月。</p>
         <div class="metric-grid" aria-label="11月本次已录汇总">
-          <article class="metric-card metric-total"><span class="metric-label">本次已录支出合计</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">2号两渠道去重后，含父母医保标准150元</span></article>
-          <article class="metric-card"><span class="metric-label">已录固定支出 · 部分</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">电费、生活费、话费及父母医保，其余待补充</span></article>
-          <article class="metric-card"><span class="metric-label">1号非固定支出</span><strong class="metric-value">—</strong><span class="metric-note">尚未提供</span></article>
+          <article class="metric-card metric-total"><span class="metric-label">11月已录支出 · 按月</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">固定 + 1号非固定 + 2号非固定</span></article>
+          <article class="metric-card"><span class="metric-label">已录固定支出 · 部分</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">含当月房租4,600元，其余未提供项目待补充</span></article>
+          <article class="metric-card"><span class="metric-label">1号已录非固定支出</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">支付宝 + 微信，亲属卡只归2号</span></article>
           <article class="metric-card"><span class="metric-label">2号已录非固定支出</span><strong class="metric-value" id="november-daily"></strong><span class="metric-note">支付宝 + 微信，固定项不重复计入</span></article>
         </div>
         <p class="summary-equation" id="november-summary-equation"></p>
+        <aside class="investment-note" aria-label="房租预付款单列"><span>余下预付房租</span><strong id="november-prepaid"></strong><span class="investment-exclusion">实付27,600元中，当月仅计4,600元；其余单列，不再加入11月支出</span></aside>
         <div class="person-summary-grid">
           <section class="panel" aria-labelledby="november-category-title">
             <div class="section-heading"><h3 id="november-category-title">已录支出分类 · 含固定</h3></div>
@@ -89,7 +105,8 @@
           <section class="panel" aria-labelledby="november-review-title">
             <div class="section-heading"><h3 id="november-review-title">核对说明</h3></div>
             <p id="november-audit"></p>
-            <p>已录固定：北京电费200元、母亲生活费1,200元、话费200元按实付；父母医保保留原标准150元。生活费原标准1,250元中的差额50元未自动添加；话费比历史160元标准多40元，四笔独立充值均保留。夫妻转账及亲属卡对应的实际消费待1号账单核对。</p>
+            <p>固定已录房租4,600元、电费200元、母亲生活费1,200元、话费200元及父母医保标准150元。房租实付27,600元相当于6个月，原备注“26年11月到27年5月”的具体覆盖截止日待核对。房贷、小班、社保等未提供项目暂不自动补入。</p>
+            <p>1号支付宝已排除4组关闭订单及退款共462.58元，已支付待收货894.39元暂计。夫妻转账两边共1,420元匹配为内部资金流转；5笔亲属卡313.90元只归2号。菲儿转入19.90元和11元未确认是退款，暂按收入单列，原付款保留。</p>
             <p>河南电费50元暂列非固定居住支出，是否属于已有固定电费待核对。欧莱雅536元按商品暂归日用百货，原始分类保留。2号个人好医保25.42元暂保留，不直接认定与父母医保重复。</p>
             <p>Mastercard(7899)本次支付宝与微信消费：<strong id="november-mastercard"></strong>，已含在合计中，不再另加；此数不代表整张卡的完整账单。</p>
           </section>
@@ -347,6 +364,8 @@
   <script src="september-one-alipay-data.js"></script>
   <script src="november-two-alipay-data.js"></script>
   <script src="november-two-wechat-data.js"></script>
+  <script src="one-november-december-alipay-data.js"></script>
+  <script src="one-november-december-wechat-data.js"></script>
   <script src="november-two-data.js"></script>
   <script src="app.js"></script>
 </body>

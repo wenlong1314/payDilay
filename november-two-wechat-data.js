@@ -60,13 +60,13 @@ const novemberTwoWechatTransactions = [
   if (party === "泰康在线") category = "保险";
   if (fixedKey === "父母买菜钱") category = "餐饮";
   if (fixedKey === "手机话费") category = "通讯";
-  const includedCents = isExpense && !familyCard && !internalTransfer && !duplicateInsurance ? cents : 0;
+  const includedCents = isExpense && !internalTransfer && !duplicateInsurance ? cents : 0;
   const budgetCents = fixedKey ? 0 : includedCents;
-  const treatment = familyCard ? "剔除亲属卡" : internalTransfer ? "家庭内部转账·不计消费"
+  const treatment = familyCard ? "亲属卡归2号·只计一次" : internalTransfer ? "家庭内部转账·不计消费"
     : duplicateInsurance ? "剔除重复医保" : direction === "收入" ? "红包收入·不冲减消费"
     : fixedKey ? "计入固定" : "非固定支出";
-  const note = familyCard ? "沿用已确认的亲属卡去重规则，从2号剔除，实际消费待1号账单核对，不自动加入1号"
-    : internalTransfer ? "夫妻间转账900元和520元合计1420元，属于家庭内部资金流转，不是新增家庭消费；后续按1号实际消费计入"
+  const note = familyCard ? "按用户最新要求，亲属卡消费只归2号；已与1号同交易号、同商家单号记录对应，1号不重复计入"
+    : internalTransfer ? "夫妻间转账900元和520元合计1420元，已用本记录商家单号匹配1号收款交易号；两边均为内部资金流转，不计消费"
     : duplicateInsurance ? "沿用已确认规则，泰康两笔各70.30元与父母医保重复；剔除140.60元，父母医保按原固定标准150元保留一次"
     : direction === "收入" ? "红包收入保留记录，三笔共20.57元，不冲减支出；与群红包支出分开记录"
     : fixedKey === "父母买菜钱" ? "与此前已确认的母亲生活费为同一收款方；本月实付1200元归固定，原1250元标准未覆盖的50元待补充，不自动添加"

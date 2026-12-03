@@ -42,8 +42,8 @@ button { font: inherit; }
 .audit-questions li + li { margin-top: 12px; }
 #september-one-alipay-body td { overflow-wrap: anywhere; min-width: 95px; }
 #september-one-alipay-body td:nth-child(2) { min-width: 220px; }
-#view-october .section-heading, #view-november .section-heading { flex-wrap: wrap; }
-#october-details-button, #november-details-button { width: auto; min-height: 42px; padding: 8px 12px; flex-shrink: 0; }
+#view-october .section-heading, #view-november .section-heading, #view-december .section-heading { flex-wrap: wrap; }
+#october-details-button, #november-details-button, #december-details-button { width: auto; min-height: 42px; padding: 8px 12px; flex-shrink: 0; }
 
 .app-shell {
   display: grid;
