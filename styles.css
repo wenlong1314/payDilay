@@ -175,6 +175,10 @@ h3 { margin: 0; font-size: 15px; line-height: 1.35; }
 .statement-review { margin-top: 20px; }
 .statement-review p { color: var(--muted); line-height: 1.7; }
 .statement-review p:last-child { margin-bottom: 0; }
+.douyin-similar .table-wrap { max-height: 420px; margin-top: 12px; }
+.douyin-similar .expense-table { min-width: 700px; }
+.douyin-similar th { position: sticky; top: 0; background: var(--surface); }
+.douyin-similar td:nth-child(2) { white-space: nowrap; }
 .person-summary-grid .category-row { grid-template-columns: 65px minmax(40px, 1fr) 96px; }
 .person-detail-panel { margin-top: 20px; }
 .person-detail-panel .section-heading { flex-wrap: wrap; align-items: flex-start; }

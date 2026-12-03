@@ -8,7 +8,8 @@ function getNovemberSourceRows() {
     ...oneNovemberDecemberAlipayTransactions.filter(row => row.month === "2026-11"),
     ...oneNovemberDecemberWechatTransactions.filter(row => row.month === "2026-11"),
     ...oneSupplementTransactions.filter(row => row.month === "2026-11"),
-    ...novemberOneBankTransactions
+    ...novemberOneBankTransactions,
+    ...novemberOneDouyinTransactions
   ];
 }
 
@@ -39,6 +40,7 @@ function summarizeNovember() {
   const oneWechat = summarizeOneWechat("2026-11");
   const supplement = summarizeOneSupplement("2026-11");
   const oneBank = summarizeNovemberOneBank();
+  const oneDouyin = summarizeNovemberOneDouyin();
   const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
   const rows = getNovemberSourceRows();
   const oneDailyCents = sum(rows.filter(row => row.owner === "1号"), "budgetCents");
@@ -56,8 +58,8 @@ function summarizeNovember() {
     countedCashCents: actualIncludedCents + oneWechat.prepaidCents,
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
-    alipay, wechat, oneAlipay, oneWechat, supplement, oneBank,
-    scope: "双方支付宝和微信、1号补充截图及14笔银行卡流水已录；银行卡间转账、重复房租、投资及还款已排除，金融扣款和退款待核对，其余固定支出待补充"
+    alipay, wechat, oneAlipay, oneWechat, supplement, oneBank, oneDouyin,
+    scope: "双方支付宝和微信、1号补充截图、银行卡及抖音已录；抖音13组相似支出按独立交易暂计，未匹配退款和金融扣款待核对，已确认转账、重复付款、投资及还款排除"
   };
 }
 
