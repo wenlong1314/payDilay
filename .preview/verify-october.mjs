@@ -119,14 +119,14 @@ assert.deepEqual(JSON.parse(JSON.stringify(novemberCombined.wechat)), {
   mastercardCents:78191, mastercardCount:24
 });
 assert.equal(novemberCombined.rawCount, 236);
-assert.equal(novemberCombined.includedCount, 147);
-assert.equal(novemberCombined.dailyCount, 138);
-assert.equal(novemberCombined.totalCents, 2013810);
+assert.equal(novemberCombined.includedCount, 148);
+assert.equal(novemberCombined.dailyCount, 139);
+assert.equal(novemberCombined.totalCents, 2042397);
 assert.equal(novemberCombined.fixedCents, 791500);
-assert.equal(novemberCombined.dailyCents, 1222310);
-assert.equal(novemberCombined.oneDailyCents, 983965);
+assert.equal(novemberCombined.dailyCents, 1250897);
+assert.equal(novemberCombined.oneDailyCents, 1012552);
 assert.equal(novemberCombined.twoDailyCents, 238345);
-assert.equal(novemberCombined.actualIncludedCents, 1998810);
+assert.equal(novemberCombined.actualIncludedCents, 2027397);
 assert.equal(novemberCombined.fixedStandardCents, 15000);
 assert.equal(novemberCombined.mastercardCents, 129576);
 assert.equal(novemberCombined.mastercardCount, 39);
@@ -189,7 +189,7 @@ assert.equal(novemberCombined.countedCashCents - novemberCombined.prepaidCents +
 assert.equal(oneWechatRows.find(row => row.party === "菲儿" && row.direction === "支出").includedCents, 1990);
 assert.equal(oneWechatRows.find(row => row.party === "深互动零壹贰").includedCents, 1100);
 const allNovember = vm.runInNewContext(`${novemberCombinedSource}\ngetNovemberSourceRows();`);
-assert.equal(new Set(allNovember.filter(row => row.includedCents > 0).map(row => row.transactionId)).size, 141);
+assert.equal(new Set(allNovember.filter(row => row.includedCents > 0).map(row => row.transactionId)).size, 142);
 const novemberRefundAdjustments = allNovember.filter(row => row.includedCents < 0);
 assert.equal(novemberRefundAdjustments.length, 6);
 assert.equal(novemberRefundAdjustments.reduce((total, row) => total + row.includedCents, 0), -53700);
@@ -267,7 +267,7 @@ for (const row of supplementRows) {
   assert.ok(row.idIsLocal);
   assert.ok(markdown.includes(row.transactionId), row.transactionId);
 }
-for (const amount of ["20,138.10", "9,839.65", "7,915.00", "76,766.09", "6,014.72", "991.19"]) assert.ok(markdown.includes(amount), amount);
+for (const amount of ["20,423.97", "10,125.52", "7,915.00", "76,766.09", "6,014.72", "991.19"]) assert.ok(markdown.includes(amount), amount);
 
 const newBankRows = vm.runInNewContext(`${novemberCombinedSource}\nnovemberOneBankTransactions;`);
 assert.equal(newBankRows.length, 14);
@@ -279,13 +279,15 @@ for (const row of newBankRows) {
 }
 assert.equal(newBankBalance, 8134178);
 assert.deepEqual(JSON.parse(JSON.stringify(novemberCombined.oneBank)), {
-  rawCount:14, outCents:3272126, inCents:6529639, dailyCents:20000, fixedCents:156500,
-  investmentCents:133603, pendingCents:147393, duplicateRentCents:2760000,
-  duplicateRepaymentCents:3440, repaymentCents:51190, internalInCents:5790000, incomeCents:739639
+  rawCount:14, outCents:3272126, inCents:6529639, dailyCents:48587,
+  accommodationCents:28587, transportCents:20000, fixedCents:156500,
+  investmentCents:133603, pendingCents:0, duplicateRentCents:2760000,
+  duplicateRepaymentCents:3440, repaymentCents:169996, douyinRepaymentCents:118806,
+  creditRepaymentCents:51190, internalInCents:5790000, incomeCents:739639
 });
-assert.equal(novemberCombined.totalCents - novemberCombined.oneDouyin.dailyCents - (1731278 - 990), 176500);
-assert.equal(newBankRows.filter(row => row.includedCents > 0).length, 3);
-assert.equal(newBankRows.filter(row => row.kind === "expense").length, 2);
+assert.equal(novemberCombined.totalCents - novemberCombined.oneDouyin.dailyCents - (1731278 - 990), 205087);
+assert.equal(newBankRows.filter(row => row.includedCents > 0).length, 4);
+assert.equal(newBankRows.filter(row => row.kind === "expense").length, 3);
 assert.ok(newBankRows.filter(row => !["expense", "fixed"].includes(row.kind)).every(row => row.includedCents === 0 && row.budgetCents === 0));
 for (const row of newBankRows.filter(row => row.matchedRecords.length)) {
   const original = allNovember.find(original => original.transactionId === row.matchedRecords[0]);
@@ -299,8 +301,19 @@ assert.equal(newSchool.fixedKey, "孩子小班");
 assert.equal(newSchool.includedCents, 156500);
 assert.equal(newSchool.budgetCents, 0);
 assert.ok(newBankRows.filter(row => row.kind === "income").every(row => row.fixedKey === null));
-assert.equal(newBankRows.find(row => row.kind === "repayment").cents, 51190);
-assert.equal(newBankRows.filter(row => row.kind === "pending").length, 2);
+const hotelCharge = newBankRows.find(row => row.transactionId === "bank-nov-1");
+assert.equal(hotelCharge.includedCents, 28587);
+assert.equal(hotelCharge.budgetCents, 28587);
+assert.equal(hotelCharge.category, "住宿");
+assert.match(hotelCharge.note, /用户已确认.*酒店/);
+const douyinRepayment = newBankRows.find(row => row.transactionId === "bank-nov-5");
+assert.equal(douyinRepayment.cents, 118806);
+assert.equal(douyinRepayment.includedCents, 0);
+assert.equal(douyinRepayment.budgetCents, 0);
+assert.match(douyinRepayment.treatment, /抖音还款/);
+assert.equal(newBankRows.find(row => row.transactionId === "bank-nov-14").cents, 51190);
+assert.equal(newBankRows.find(row => row.transactionId === "bank-nov-14").includedCents, 0);
+assert.equal(newBankRows.filter(row => row.kind === "pending").length, 0);
 assert.equal(novemberCombined.oneBank.outCents,
   novemberCombined.oneBank.dailyCents + novemberCombined.oneBank.fixedCents
   + novemberCombined.oneBank.investmentCents + novemberCombined.oneBank.pendingCents
@@ -313,8 +326,8 @@ assert.deepEqual(JSON.parse(JSON.stringify(novemberCombined.oneDouyin)), {
   matchedRefundCents:9470, unmatchedRefundCents:52710, dailyCents:107022,
   similarGroupCount:13, redemptionExcludedCents:69550, refundAdjustmentCents:52710
 });
-assert.equal(novemberCombined.totalCents - (1907778 - 990), 107022);
-assert.equal(2137060 - novemberCombined.totalCents, 69550 + 53700);
+assert.equal(novemberCombined.totalCents - (1907778 - 990 + 28587), 107022);
+assert.equal(2137060 - novemberCombined.totalCents, 69550 + 53700 - 28587);
 assert.equal(new Set(douyinRows.map(row => row.transactionId)).size, 48);
 assert.equal(new Set(douyinRows.map(row => row.merchantId)).size, 48);
 assert.equal(douyinRows.filter(row => row.includedCents > 0).length, 24);
@@ -369,7 +382,7 @@ try {
   await page.goto(pathToFileURL(path.resolve("index.html")).href);
   assert.equal(await page.locator("#month-select").inputValue(), "2026-11");
   assert.equal(await page.locator("#view-november").isVisible(), true);
-  assert.equal(await page.locator("#november-total").innerText(), "¥20,138.10");
+  assert.equal(await page.locator("#november-total").innerText(), "¥20,423.97");
   await page.selectOption("#month-select", "2026-10");
   await page.locator("#october-total").getByText("¥23,224.95", {exact:true}).waitFor();
   assert.equal(await page.locator("#october-fixed").innerText(), "¥14,016.17");
@@ -541,12 +554,12 @@ try {
   assert.equal(await page.locator("#view-november").isVisible(), true);
   assert.equal(await page.locator("#view-october").isVisible(), false);
   assert.equal(await page.locator("#november-fixed").innerText(), "¥7,915");
-  assert.equal(await page.locator("#november-one").innerText(), "¥9,839.65");
+  assert.equal(await page.locator("#november-one").innerText(), "¥10,125.52");
   assert.equal(await page.locator("#november-daily").innerText(), "¥2,383.45");
   assert.equal(await page.locator("#november-prepaid").innerText(), "¥23,000");
   assert.equal(await page.locator("#november-mastercard").innerText(), "¥1,295.76");
   const novemberCategories = await page.locator("#november-category-bars .category-amount").allTextContents();
-  assert.equal(novemberCategories.reduce((sum, value) => sum + Math.round(Number(value.replace(/[¥,]/g, ""))*100), 0), 2013810);
+  assert.equal(novemberCategories.reduce((sum, value) => sum + Math.round(Number(value.replace(/[¥,]/g, ""))*100), 0), 2042397);
   assert.match(await page.locator("#november-category-bars").innerText(), /退款抵减[\s\S]*¥-537/);
   const novemberMetricValues = await page.locator("#view-november .metric-value").allTextContents();
   const novemberMetricCents = novemberMetricValues.map(value => Math.round(Number(value.replace(/[¥,]/g, ""))*100));
@@ -556,8 +569,10 @@ try {
   assert.match(await page.locator("#november-internal-transfers").innerText(), /已确认均转到另一张卡/);
   assert.match(await page.locator("#november-internal-transfers").innerText(), /不计家庭支出/);
   assert.match(await page.locator("#november-bank-audit").innerText(), /1,336.03/);
-  assert.match(await page.locator("#november-bank-pending").innerText(), /1,473.93/);
-  assert.match(await page.locator("#november-bank-pending").innerText(), /暂在已录消费合计之外/);
+  assert.match(await page.locator("#november-bank-pending").innerText(), /C3—C5已确认/);
+  assert.match(await page.locator("#november-bank-pending").innerText(), /酒店花费.*住宿/);
+  assert.match(await page.locator("#november-bank-pending").innerText(), /抖音还款/);
+  assert.match(await page.locator("#november-bank-audit").innerText(), /485.87/);
   assert.match(await page.locator("#november-douyin-audit").innerText(), /1,070.22/);
   assert.match(await page.locator("#november-douyin-audit").innerText(), /527.1/);
   assert.match(await page.locator("#november-douyin-audit").innerText(), /695.5/);
@@ -568,7 +583,7 @@ try {
   await page.locator("#november-details-button").click();
   assert.equal(await page.locator("#expense-table-body tr").count(), 232);
   assert.match(await page.locator("#table-summary").innerText(), /原始236条/);
-  assert.match(await page.locator("#table-summary").innerText(), /计入147笔流水/);
+  assert.match(await page.locator("#table-summary").innerText(), /计入148笔流水/);
   assert.match(await page.locator("#expense-table-body").innerText(), /核销记录·不重复计支出/);
   assert.match(await page.locator("#expense-table-body").innerText(), /计入：¥-137/);
   assert.match(await page.locator("#expense-table-body").innerText(), /本地核对编号（非交易号）/);
@@ -586,8 +601,8 @@ try {
   await verifyCategory("餐饮", 79055);
   await verifyCategory("居住", 25000);
   await verifyCategory("人情往来", 22000);
-  await verifyPerson("person-one", 983965);
-  assert.equal(await page.locator("#person-summary-body tr").count(), 78);
+  await verifyPerson("person-one", 1012552);
+  assert.equal(await page.locator("#person-summary-body tr").count(), 79);
   const oneChannels = await page.locator("#person-summary-channels").innerText();
   assert.match(oneChannels, /京东/);
   assert.match(oneChannels, /864.19/);
@@ -596,6 +611,7 @@ try {
   assert.match(oneChannels, /抖音/);
   assert.match(oneChannels, /1,070.22/);
   assert.match(oneChannels, /117.10/);
+  assert.match(oneChannels, /485.87/);
   assert.equal((await page.locator("#person-summary-body").innerText()).includes("手机银行转账"), false);
   const novemberOneBody = await page.locator("#person-summary-body").innerText();
   for (const excluded of ["亲属卡", "A老公", "房东", "交易关闭"]) assert.equal(novemberOneBody.includes(excluded), false, excluded);
@@ -605,6 +621,7 @@ try {
   await verifyCategory("人情往来", 35400);
   await verifyCategory("退款抵减", -53700);
   await verifyCategory("其他", 79902);
+  await verifyCategory("住宿", 28587);
   await page.locator("[data-view=fixed]").click();
   assert.equal(await page.locator(".fixed-item").count(), 6);
   assert.match(await page.locator("#fixed-total").innerText(), /仅已录固定项/);
@@ -619,7 +636,7 @@ try {
       await page.locator(`[data-view=${view}]`).click();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `November ${view} at ${width}`);
     }
-    await verifyPerson("person-one", 983965);
+    await verifyPerson("person-one", 1012552);
     await verifyCategory("退款抵减", -53700);
     assert.equal(await page.locator("#person-summary-body tr").count(), 6);
     await page.locator("[data-view=overview]").click();

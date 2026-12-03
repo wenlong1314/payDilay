@@ -59,7 +59,7 @@ function summarizeNovember() {
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
     alipay, wechat, oneAlipay, oneWechat, supplement, oneBank, oneDouyin,
-    scope: "双方支付宝和微信、1号补充截图、银行卡及抖音已录；13组购买与核销只计一次，6笔未找到原单的往期退款537元冲减11月；金融扣款及其余账单待核对，已确认转账、重复付款、投资及还款排除"
+    scope: "双方支付宝和微信、1号补充截图、银行卡及抖音已录；13组购买与核销只计一次，往期退款537元冲减11月；携程酒店285.87元已计住宿，海豚1188.06元确认为抖音还款不重复计消费，信用卡还款511.90元排除；其余账单待补充"
   };
 }
 
