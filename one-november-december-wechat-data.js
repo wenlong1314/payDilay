@@ -63,8 +63,9 @@ const oneNovemberDecemberWechatTransactions = [
     : direction === "收入" ? "收入保留，不自动冲减支出；菲儿19.90元及11元是否退回此前付款待确认，未认定为商户退款"
     : party === "菲儿" ? "同名收款方26秒后转入19.90元，疑似往返但未标记退款，暂保留支出与收入，待确认后调整"
     : party === "深互动零壹贰" ? "体验课实付11元计教育；之后菲儿转入11元非同商户退款，暂不抵减"
-    : method.includes("红包") ? "三笔红包200+88+66共354元暂列人情往来，实际用途待补充；收到红包不自动抵销"
-    : party === "V" || party.startsWith("壮壮") ? "付款用途未提供，暂列其他"
+    : method.includes("红包") ? "用户已确认三笔红包200+88+66共354元为人情往来，按此分类计入；收到红包不自动抵销"
+    : party === "V" ? "用户已确认470元和50元均为消费，共520元计入非固定支出；具体消费类别未细分，列其他"
+    : party.startsWith("壮壮") ? "付款用途未提供，暂列其他"
     : "按本次微信逐笔计入，后续银行卡扣款或信用卡还款不可重复叠加";
   return {date, method, party, description, direction, cents, payment, status, transactionId, merchantId,
     month, owner: "1号", channel: "微信", category, familyCard, fixedKey: rental ? "房租" : null,

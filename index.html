@@ -88,28 +88,28 @@
           <div><p class="eyebrow">2026年11月 · 多渠道已录，部分待核对</p><h2 id="november-title">1号、2号支出汇总</h2></div>
           <button class="print-button" type="button" id="november-details-button">查看流水与去重记录</button>
         </div>
-        <p class="audit-intro">已录双方支付宝与微信、1号补充截图、银行卡及抖音账单。下方按月暂计支出，包含父母医保150元标准，不代表11月全家总支出；抖音13组相似支出待核对，金融扣款及未匹配退款单列，已确认转账、重复付款、还款和黄金投资已排除。12月记录另页保存。</p>
+        <p class="audit-intro">已录双方支付宝与微信、1号补充截图、银行卡及抖音账单。下方按月暂计支出，包含父母医保150元标准，不代表11月全家总支出。抖音13组购买与核销只计一次；未找到历史原单的6笔退款共537元已冲减11月。金融扣款仍待确认；转账、重复付款、还款和黄金投资已排除。12月记录另页保存。</p>
         <div class="metric-grid" aria-label="11月本次已录汇总">
           <article class="metric-card metric-total"><span class="metric-label">11月已录支出 · 暂计</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">固定 + 1号非固定 + 2号非固定</span></article>
           <article class="metric-card"><span class="metric-label">已录固定支出 · 部分</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">含当月房租4,600元，其余未提供项目待补充</span></article>
-          <article class="metric-card"><span class="metric-label">1号已录非固定支出 · 暂计</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">含抖音，相似支出待核对</span></article>
+          <article class="metric-card"><span class="metric-label">1号已录非固定支出 · 暂计</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">含抖音，已去除核销重复及抵减退款</span></article>
           <article class="metric-card"><span class="metric-label">2号已录非固定支出</span><strong class="metric-value" id="november-daily"></strong><span class="metric-note">支付宝 + 微信，固定项不重复计入</span></article>
         </div>
         <p class="summary-equation" id="november-summary-equation"></p>
         <aside class="investment-note" aria-label="房租预付款单列"><span>余下预付房租</span><strong id="november-prepaid"></strong><span class="investment-exclusion">实付27,600元中，当月仅计4,600元；其余单列，不再加入11月支出</span></aside>
         <section class="panel statement-review" aria-labelledby="november-douyin-title">
-          <h3 id="november-douyin-title">1号抖音 · 相似支出待核对</h3>
+          <h3 id="november-douyin-title">1号抖音 · 购买、核销与退款</h3>
           <p id="november-douyin-audit"></p>
-          <p>相似记录的商品、金额及单号尾码相同，交易号与完整商家号不同，一端商家号以ONP开头。现有文件未说明是两次购买还是购买与核销，暂按原表两笔支出保留；不能仅按ONP前缀或相同金额直接去重。两笔99.11元、两笔61.70元尾码不同，仍各自保留。</p>
+          <p>用户确认13组相似记录是一笔购买、一笔核销，现只计购买，核销保留记录但不计支出，共剔除重复695.50元。退款先查找原消费：找到则剔除原消费且不重复抵减退款月，找不到则以负数冲减退款月。两笔99.11元、两笔61.70元及11月5日两笔101.80元为不同购买单，尚未确认相互重复，继续分别计入。</p>
           <details class="douyin-similar"><summary id="november-douyin-similar-title">查看相似支出</summary><div class="table-wrap"><table class="expense-table"><thead><tr><th>商品</th><th>两笔时间</th><th class="amount-cell">每笔金额</th><th>核对依据与处理</th></tr></thead><tbody id="november-douyin-similar-body"></tbody></table></div></details>
         </section>
         <section class="panel statement-review" aria-labelledby="supplement-review-title">
           <h3 id="supplement-review-title">补充账单 · 去重与核对</h3>
-          <p>1号新增京东864.19元（药品654.70元、奶粉209.49元）与美团餐饮127元，共991.19元，已计入上方合计。信用卡8595的8笔166.60元已含微信，不再加总；白条和月付还款均排除。</p>
+          <p>1号京东864.19元（药品654.70元、奶粉209.49元）与美团餐饮127元，消费合计991.19元；美团往期退款9.90元另行抵减后，两渠道净额981.29元，已计入上方合计。信用卡8595的8笔166.60元已含微信，不再加总；白条和月付还款均排除。</p>
           <p id="november-internal-transfers"></p>
           <p id="november-bank-audit"></p>
           <p id="november-bank-pending"></p>
-          <p>美团律师服务退款9.90元尚无原订单，单列待匹配，暂不抵减两笔绿茶消费。银行卡入账30,544元和23,976元尚未确认性质，不自动抵减支出。</p>
+          <p>美团律师服务退款9.90元在现有历史流水未找到原订单，按用户规则冲减11月，列为“退款抵减”；两笔绿茶原消费保留。银行卡入账30,544元和23,976元尚未确认性质，不自动抵减支出。</p>
           <p>京东截图下方仅显示10月汇总375.20元、白条还款2,441.97元，未展示消费明细，暂未据此改动10月数据。截图均按可见范围核对，不代表完整银行卡或信用卡账单。</p>
         </section>
         <div class="person-summary-grid">
@@ -121,7 +121,7 @@
             <div class="section-heading"><h3 id="november-review-title">核对说明</h3></div>
             <p id="november-audit"></p>
             <p>固定已录房租4,600元、孩子小班1,565元、电费200元、母亲生活费1,200元、话费200元及父母医保标准150元。房租实付27,600元相当于6个月，原备注“26年11月到27年5月”的具体覆盖截止日待核对。房贷及社保等未提供项目暂不自动补入。</p>
-            <p>1号支付宝已排除4组关闭订单及退款共462.58元，已支付待收货894.39元暂计。夫妻转账两边共1,420元匹配为内部资金流转；5笔亲属卡313.90元只归2号。菲儿转入19.90元和11元未确认是退款，暂按收入单列，原付款保留。</p>
+            <p>1号支付宝已排除4组关闭订单及退款共462.58元。用户确认已支付待收货894.39元继续计入，后续退款按新规则处理；老杨红包354元确认为人情往来，V两笔共520元确认为消费。夫妻转账1,420元排除；5笔亲属卡313.90元只归2号。菲儿转入19.90元和11元仍未确认是退款，按收入单列，原付款保留。</p>
             <p>河南电费50元暂列非固定居住支出，是否属于已有固定电费待核对。欧莱雅536元按商品暂归日用百货，原始分类保留。2号个人好医保25.42元暂保留，不直接认定与父母医保重复。</p>
             <p>Mastercard(7899)本次支付宝与微信消费：<strong id="november-mastercard"></strong>，已含在合计中，不再另加；此数不代表整张卡的完整账单。</p>
           </section>

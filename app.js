@@ -184,7 +184,7 @@ function renderTable(filter = "all") {
 
 function getPersonExpenseRows(owner, month) {
   if (["2026-11", "2026-12"].includes(month)) return (month === "2026-11" ? getNovemberSourceRows() : getDecemberSourceRows())
-  .filter(row => row.owner === owner && row.budgetCents > 0).map(row => ({
+  .filter(row => row.owner === owner && row.budgetCents !== 0).map(row => ({
     date: row.date, item: row.party, channel: row.channel, category: row.category, cents: row.budgetCents,
     note: `${row.description}；付款方式：${row.payment}；${row.note}`
   })).sort((a, b) => new Date(b.date.replaceAll("/", "-")) - new Date(a.date.replaceAll("/", "-")));
@@ -246,7 +246,7 @@ function renderPersonSummary(owner, month) {
     ? owner === "1号" ? "本次附带12月1日支付宝消费139元。花呗、京东白条和美团月付还款共6014.72元及余额宝收益0.99元不计消费；亲属卡60元仅在2号展示。其余12月账单待补充。"
       : "本次只附带1号付款方提供的亲属卡60元，按要求只归2号。2号12月原始微信及其他账单待提供，同号记录后续不得重复加入。"
     : month === "2026-11"
-    ? owner === "1号" ? "已录支付宝、微信、京东、美团、银行卡及抖音。抖音暂计2292.82元：支出2387.52元减3笔已配对退款94.70元；另5笔退款527.10元原单待匹配，不抵减。13组同商品同额但交易号不同，疑似重复的一端合计695.50元，尚未确认，当前两笔均暂计。银行卡交通200元计本页，幼儿园1565元归固定；房租及美团还款已去重。黄金、信用卡还款及内部转账不计消费；携程285.87元、海豚1188.06元仍待核对。亲属卡只归2号，房租当月4600元、预付23000元不变。"
+    ? owner === "1号" ? "抖音13组已确认一次购买一次核销，剔除重复核销695.50元。3笔退款94.70元已剔除对应原消费；另5笔抖音退款527.10元及美团退款9.90元未找到历史原单，按要求以负数冲减11月，共537元，明细可筛选“退款抵减”。抖音净额1070.22元、美团净额117.10元。已付待收货894.39元继续计入，后续按退款规则处理；老杨354元确认为人情往来，V两笔共520元确认为消费。携程285.87元、海豚1188.06元及菲儿往返款仍待确认。银行卡交通200元计本页，幼儿园1565元归固定；亲属卡只归2号。"
       : "已录入支付宝与微信。亲属卡313.90元按最新要求只归2号，已与1号同交易号记录匹配。北京电费200元、母亲生活费1200元和话费200元归固定；内部转账1420元、重复泰康医保140.60元、还款及失败记录不计消费。红包收入20.57元不冲减支出。河南电费50元暂列非固定待核对。"
     : month === "2026-10"
     ? owner === "1号"
@@ -262,7 +262,7 @@ function renderPersonSummary(owner, month) {
     const max = sorted[0]?.[1] || 1;
     document.getElementById(id).innerHTML = sorted.map(([label, cents]) => `
       <div class="category-row"><span class="category-name">${escapeText(label)}</span>
-      <span class="category-track" aria-hidden="true"><span class="category-fill" style="width:${cents / max * 100}%;background:var(--green)"></span></span>
+      <span class="category-track" aria-hidden="true"><span class="category-fill" style="width:${Math.min(Math.abs(cents) / max * 100, 100)}%;background:var(--green)"></span></span>
       <span class="category-amount">${formatMoney(cents / 100)}</span></div>
     `).join("");
   }
@@ -343,22 +343,22 @@ function renderNovember() {
   for (const [id, cents] of [["november-total", report.totalCents], ["november-fixed", report.fixedCents], ["november-one", report.oneDailyCents], ["november-daily", report.twoDailyCents], ["november-mastercard", report.mastercardCents], ["november-prepaid", report.prepaidCents]]) {
     document.getElementById(id).textContent = formatMoney(cents / 100);
   }
-  document.getElementById("november-summary-equation").textContent = `11月已录暂计 ${formatMoney(report.totalCents / 100)} = 固定 ${formatMoney(report.fixedCents / 100)} + 1号非固定 ${formatMoney(report.oneDailyCents / 100)} + 2号非固定 ${formatMoney(report.twoDailyCents / 100)}；抖音相似支出待核对，其余账单待补充。`;
-  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条记录：1号支付宝${report.oneAlipay.rawCount}条、微信${report.oneWechat.rawCount}条、补充截图${report.supplement.rawCount}条、银行卡${report.oneBank.rawCount}条及抖音${report.oneDouyin.rawCount}条，2号支付宝${report.alipay.rawCount}条、微信${report.wechat.rawCount}条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)} + 京东${formatMoney(report.supplement.jdCents / 100)} + 美团${formatMoney(report.supplement.meituanCents / 100)} + 银行卡${formatMoney(report.oneBank.dailyCents / 100)} + 抖音${formatMoney(report.oneDouyin.dailyCents / 100)}（相似支出尚待核对）。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。收入不抵消费，还款不重复计入。`;
+  document.getElementById("november-summary-equation").textContent = `11月已录暂计 ${formatMoney(report.totalCents / 100)} = 固定 ${formatMoney(report.fixedCents / 100)} + 1号非固定 ${formatMoney(report.oneDailyCents / 100)} + 2号非固定 ${formatMoney(report.twoDailyCents / 100)}；已去除重复核销并抵减往期退款，其余账单待补充。`;
+  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条记录：1号支付宝${report.oneAlipay.rawCount}条、微信${report.oneWechat.rawCount}条、补充截图${report.supplement.rawCount}条、银行卡${report.oneBank.rawCount}条及抖音${report.oneDouyin.rawCount}条，2号支付宝${report.alipay.rawCount}条、微信${report.wechat.rawCount}条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)} + 京东${formatMoney(report.supplement.jdCents / 100)} + 美团${formatMoney(report.supplement.meituanCents / 100)} + 银行卡${formatMoney(report.oneBank.dailyCents / 100)} + 抖音${formatMoney(report.oneDouyin.dailyCents / 100)}（渠道金额已含退款抵减）。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。普通收入不抵消费；已确认退款按规则处理，还款不重复计入。`;
   document.getElementById("november-internal-transfers").textContent = `银行卡0721：11月2日47,000元、11月11日8,766.09元及21,000元，共${report.supplement.internalTransferCount}笔${formatMoney(report.supplement.internalTransferCents / 100)}，已确认均转到另一张卡，按银行卡间转账忽略，不计家庭支出。此前疑似房租及用途待核对标记已撤销；原流水仅保留用于核对，不新增房租或预付款。`;
   document.getElementById("november-bank-audit").textContent = `新增银行卡14笔：幼儿园${formatMoney(report.oneBank.fixedCents / 100)}归固定，两笔交通充值${formatMoney(report.oneBank.dailyCents / 100)}归1号非固定。27,600元房租与微信、34.40元美团扣款与月付还款匹配，不重复计入；47,000元到账匹配0721同日转出。黄金定投${formatMoney(report.oneBank.investmentCents / 100)}单列投资，信用卡还款511.90元不作新消费。公积金2,000元、工资5,396.39元单列，杨文龙转入10,900元按家庭转入处理，均不抵减消费；本月尚无已确认社保扣款与工资配对。`;
   document.getElementById("november-bank-pending").textContent = `待核对金融扣款：11月2日携程金融-趣游保理285.87元，11月6日深圳海豚小额贷款1,188.06元，共${formatMoney(report.oneBank.pendingCents / 100)}。尚未确认是还款、利息还是消费，暂在已录消费合计之外，确认后再调整。信用卡511.90元对应账期及完整原消费待补充。`;
-  document.getElementById("november-douyin-audit").textContent = `${report.oneDouyin.rawCount}条原始记录，${report.oneDouyin.outCount}笔支出${formatMoney(report.oneDouyin.outCents / 100)}，${report.oneDouyin.refundCount}笔退款${formatMoney(report.oneDouyin.refundCents / 100)}。按金额、时间及尾码配对退款${formatMoney(report.oneDouyin.matchedRefundCents / 100)}，只在原支出扣一次；其余${formatMoney(report.oneDouyin.unmatchedRefundCents / 100)}待匹配，不抵减无关消费。抖音本次暂计${formatMoney(report.oneDouyin.dailyCents / 100)}，已含在上方合计；13组相似支出两笔均暂计，若全部确认每组只消费一次，合计应减少${formatMoney(report.oneDouyin.possibleDuplicateCents / 100)}。账单没有月付还款记录，不能据此确认银行卡携程或海豚扣款用途。`;
-  document.getElementById("november-douyin-similar-title").textContent = `查看${report.oneDouyin.similarGroupCount}组相似支出（两笔暂计，待确认）`;
+  document.getElementById("november-douyin-audit").textContent = `${report.oneDouyin.rawCount}条原始记录，${report.oneDouyin.outCount}条支出记录原合计${formatMoney(report.oneDouyin.outCents / 100)}，其中13条核销${formatMoney(report.oneDouyin.redemptionExcludedCents / 100)}已确认不重复计入。8笔退款共${formatMoney(report.oneDouyin.refundCents / 100)}：3笔${formatMoney(report.oneDouyin.matchedRefundCents / 100)}已剔除原消费，退款行不再扣一次；另5笔${formatMoney(report.oneDouyin.refundAdjustmentCents / 100)}未在现有历史流水找到可靠原单，按要求冲减11月。抖音净支出${formatMoney(report.oneDouyin.dailyCents / 100)}，已含在上方合计。账单没有月付还款明细，银行卡携程或海豚扣款用途仍未确认。`;
+  document.getElementById("november-douyin-similar-title").textContent = `查看${report.oneDouyin.similarGroupCount}组购买与核销（已确认，只计一次）`;
   document.getElementById("november-douyin-similar-body").innerHTML = novemberOneDouyinSimilarGroups.map(group => `<tr>
     <td>${escapeText(group[0].description)}</td><td>${group.map(row => escapeText(row.date)).join("<br>")}</td>
-    <td class="amount-cell">${formatMoney(group[0].cents / 100)}</td><td>尾码${escapeText(group[0].transactionId.slice(-4))}相同，完整交易号不同；商家号一端ONP。两笔保留，待核对是否两次购买或同一订单的购买与核销。</td></tr>`).join("");
+    <td class="amount-cell">${formatMoney(group[0].cents / 100)}</td><td>用户确认一次购买一次核销；购买计入${formatMoney(group[0].cents / 100)}，核销计入0元，双方原始记录保留。</td></tr>`).join("");
   const grouped = new Map();
   getNovemberIncludedRows().forEach(row => grouped.set(row.category, (grouped.get(row.category) || 0) + row.includedCents));
   const sorted = [...grouped].sort((a, b) => b[1] - a[1]);
   document.getElementById("november-category-bars").innerHTML = sorted.map(([category, cents]) => `
     <div class="category-row"><span class="category-name">${escapeText(category)}</span>
-    <span class="category-track" aria-hidden="true"><span class="category-fill" style="width:${cents / sorted[0][1] * 100}%;background:var(--green)"></span></span>
+    <span class="category-track" aria-hidden="true"><span class="category-fill" style="width:${Math.abs(cents) / sorted[0][1] * 100}%;background:var(--green)"></span></span>
     <span class="category-amount">${formatMoney(cents / 100)}</span></div>
   `).join("");
 }

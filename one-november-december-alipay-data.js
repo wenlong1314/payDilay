@@ -48,7 +48,7 @@ const oneNovemberDecemberAlipayTransactions = [
     : sourceCategory === "信用借还" ? "还款与原消费分开；按订单计消费，花呗还款不再加入支出"
     : sourceCategory === "投资理财" ? "余额宝转入或收益不计家庭消费；18732元转入与到账关联，不能重复认定收入"
     : direction === "收入" ? "18732元仅记录资金流入，用途及性质未确认，不推断为工资，也不抵减支出"
-    : status === "等待确认收货" ? "账单已列支出且尚未退款，暂按已支付金额计入，后续退款按原交易号调整"
+    : status === "等待确认收货" ? "用户确认本月先计入总支出，当前未收到退款；后续账单若有退款，先匹配并剔除原消费，找不到原单则冲减退款当月，不能两边重复扣减"
     : "按订单发生月份计入；信用卡或花呗之后还款不可重复加总";
   return {date, sourceCategory, party, account, description, direction, cents, payment, status, transactionId, merchantId,
     month, owner: "1号", channel: "支付宝", category, fixedKey: null, includedCents: paid ? cents : 0, budgetCents: paid ? cents : 0,

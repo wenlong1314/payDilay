@@ -59,10 +59,11 @@ const oneSupplementPlatformRows = [
   {transactionId: "shot-meituan-4", date: "2026-11-08 16:12", party: "美团月付代扣还款", description: "2026年11月账单（截图截断）", channel: "美团", cents: 3440, payment: "招商银行储蓄卡(5765)", kind: "repayment", repaymentGroup: "meituan-nov-repay"},
   {transactionId: "shot-meituan-5", date: "2026-12-01 19:40", party: "美团月付主动还款", description: "2026年12月账单（截图截断）", channel: "美团", cents: 12700, payment: "美团余额 + 招商银行储蓄卡(5765)", kind: "repayment", repaymentGroup: "meituan-dec-repay", matchedRecords: ["shot-meituan-1", "shot-meituan-2"]}
 ].map(row => ({
-  category: "资金流转", direction: "支出", includedCents: row.kind === "expense" ? row.cents : 0,
-  treatment: row.kind === "expense" ? "非固定支出" : row.kind === "unmatched-refund" ? "退款原单待匹配·暂不抵减" : "还款/资金流转·不计消费",
+  category: row.kind === "unmatched-refund" ? "退款抵减" : "资金流转", direction: "支出",
+  includedCents: row.kind === "expense" ? row.cents : row.kind === "unmatched-refund" ? -row.cents : 0,
+  treatment: row.kind === "expense" ? "非固定支出" : row.kind === "unmatched-refund" ? "往期退款·冲减11月支出" : "还款/资金流转·不计消费",
   note: row.kind === "expense" ? "按截图逐笔计入，月度汇总不另叠加；之后的还款不得再次计入"
-    : row.kind === "unmatched-refund" ? "原订单日期和是否已计入账本未确认，退款单列待核对，不抵减本次两笔绿茶消费"
+    : row.kind === "unmatched-refund" ? "用户说明退款应来自10月或更早；检索现有历史账单未找到法律咨询原订单，按最新规则以负数冲减11月1号非固定支出，分类为退款抵减。两笔绿茶原消费保留；后续若匹配历史原单，须撤回本月抵减后剔除原单，不能双减"
     : row.transactionId === "shot-meituan-5" ? "与11月两笔绿茶消费24.90+102.10合计127元一致，按还款排除；完整订单关联待补充"
     : "还款及配套转入不代表当月新增消费；原消费按发生月核对，同一还款资金链不能多算",
   ...row, source: row.channel === "京东" ? oneSupplementSources.jd : oneSupplementSources.meituan
@@ -85,7 +86,7 @@ function summarizeOneSupplement(month) {
     rawCount: rows.length,
     dailyCents: rows.reduce((total, row) => total + row.budgetCents, 0),
     jdCents: sum(rows.filter(row => row.channel === "京东" && row.kind === "expense")),
-    meituanCents: sum(rows.filter(row => row.channel === "美团" && row.kind === "expense")),
+    meituanCents: rows.filter(row => row.channel === "美团").reduce((total, row) => total + row.budgetCents, 0),
     internalTransferCents: sum(rows.filter(row => row.kind === "internal-transfer")),
     internalTransferCount: rows.filter(row => row.kind === "internal-transfer").length,
     unmatchedRefundCents: sum(rows.filter(row => row.kind === "unmatched-refund")),

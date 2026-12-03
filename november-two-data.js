@@ -28,7 +28,7 @@ function getNovemberFixedRows() {
 
 function getNovemberIncludedRows() {
   return [
-    ...getNovemberSourceRows().filter(row => row.includedCents > 0),
+    ...getNovemberSourceRows().filter(row => row.includedCents !== 0),
     { category: "保险", includedCents: novemberParentMedicalCents, channel: "固定标准" }
   ];
 }
@@ -48,8 +48,8 @@ function summarizeNovember() {
   const actualIncludedCents = sum(rows, "includedCents");
   return {
     rawCount: rows.length,
-    includedCount: rows.filter(row => row.includedCents > 0).length,
-    dailyCount: rows.filter(row => row.budgetCents > 0).length,
+    includedCount: rows.filter(row => row.includedCents !== 0).length,
+    dailyCount: rows.filter(row => row.budgetCents !== 0).length,
     fixedCents: sum(rows.filter(row => row.fixedKey), "includedCents") + novemberParentMedicalCents,
     dailyCents: oneDailyCents + twoDailyCents, oneDailyCents, twoDailyCents,
     totalCents: actualIncludedCents + novemberParentMedicalCents,
@@ -59,7 +59,7 @@ function summarizeNovember() {
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
     alipay, wechat, oneAlipay, oneWechat, supplement, oneBank, oneDouyin,
-    scope: "双方支付宝和微信、1号补充截图、银行卡及抖音已录；抖音13组相似支出按独立交易暂计，未匹配退款和金融扣款待核对，已确认转账、重复付款、投资及还款排除"
+    scope: "双方支付宝和微信、1号补充截图、银行卡及抖音已录；13组购买与核销只计一次，6笔未找到原单的往期退款537元冲减11月；金融扣款及其余账单待核对，已确认转账、重复付款、投资及还款排除"
   };
 }
 

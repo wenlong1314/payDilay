@@ -60,7 +60,8 @@ const novemberOneDouyinRefundLinks = {
   "2105012611080505694612045477": "2105012611080505690648145477"
 };
 
-// 相同商品、金额、尾码且一端商家号为ONP，仅提示待核对，绝不按尾码直接去重。
+// 用户确认下列13组是一笔购买、一笔核销：只计购买，核销保留原记录但计0。
+// 其他同额且尾码不同的购买不自动合并。
 function getNovemberOneDouyinSimilarGroups() {
   const grouped = new Map();
   novemberOneDouyinRaw.filter(row => row.direction === "支出").forEach(row => {
@@ -77,25 +78,31 @@ const novemberOneDouyinTransactions = novemberOneDouyinRaw.map(row => {
   const refunds = novemberOneDouyinRaw.filter(refund => novemberOneDouyinRefundLinks[refund.transactionId] === row.transactionId);
   const refundCents = refunds.reduce((sum, refund) => sum + refund.cents, 0);
   const similar = novemberOneDouyinSimilarGroups.find(group => group.some(item => item.transactionId === row.transactionId));
-  const includedCents = row.direction === "支出" ? row.cents - refundCents : 0;
+  const redemption = Boolean(similar && row.merchantId.startsWith("ONP"));
+  const purchaseOf = redemption ? similar.find(item => !item.merchantId.startsWith("ONP")).transactionId : null;
+  // 已检索现有9—10月流水，5笔退款未找到可靠原单；按用户规则冲减退款月份。
+  // 已配对的3笔仍只剔除原消费，退款行不再扣一次。
+  const includedCents = row.direction === "收入" ? (refundOf ? 0 : -row.cents)
+    : redemption ? 0 : row.cents - refundCents;
   let category = "其他";
   if (/自助餐|畅吃|烧椒|杨枝甘露|奶盖|酸奶/.test(row.description)) category = "餐饮";
   if (/洗发/.test(row.description)) category = "日用百货";
   if (/儿童保暖裤/.test(row.description)) category = "母婴";
   if (/畅玩票|亲子.*门票/.test(row.description)) category = "文娱";
   if (/头疗|SPA|乐摩吧/.test(row.description)) category = "生活服务";
-  if (row.direction === "收入") category = "退款";
-  const treatment = row.direction === "收入" ? (refundOf ? "已配对退款·不再次扣减" : "退款原单待匹配·暂不抵减")
-    : refundCents > 0 ? "已退款·净额计入" : similar ? "相似支出待核对·两笔暂计" : "非固定支出";
+  if (row.direction === "收入") category = "退款抵减";
+  const treatment = row.direction === "收入" ? (refundOf ? "已配对退款·不再次扣减" : "往期退款·冲减11月支出")
+    : redemption ? "核销记录·不重复计支出" : refundCents > 0 ? "已退款·原消费剔除" : "非固定支出";
   const note = row.direction === "收入" ? (refundOf
     ? `按金额、时间及交易单号尾码关联${refundOf}；退款已在原支出扣减，不在本行重复抵减。原文没有原订单完整引用`
-    : "未找到可关联的原消费，可能涉及未提供或其他月份订单；先单列，不从无关11月消费直接扣减")
+    : "用户说明退款应来自10月或更早；已检索现有9—10月逐笔流水及汇总，未找到可靠原订单，按最新规则以负数冲减11月1号非固定支出。后续若匹配历史原单，须撤回本月抵减后剔除原单，不得重复扣减")
     : refundCents > 0 ? `原支出${row.cents / 100}元与退款金额、时序及尾码吻合，净额计入；退款交易号${refunds.map(refund => refund.transactionId).join("、")}`
-    : similar ? `同商品同额及相同尾码，另有交易号${similar.find(item => item.transactionId !== row.transactionId).transactionId}；商家号一端为ONP，完整订单及核销状态未提供，不能确认重复，按两笔原始支出暂计，待用户核对`
+    : similar ? (redemption ? `用户确认一次购买一次核销；本行为核销，关联购买${purchaseOf}，不重复计支出`
+      : `用户确认一次购买一次核销；本行为购买，仅计一次，关联核销${similar.find(item => item.transactionId !== row.transactionId).transactionId}`)
     : "按原文支出计入；未提供核销状态，未使用券是否退款需后续核对。抖音月付是付款方式，后续还款不可重复计消费";
   return {...row, month: "2026-11", owner: "1号", channel: "抖音", category, method: "抖音账单",
-    status: "原文未列交易/核销状态", includedCents, budgetCents: includedCents, fixedKey: null,
-    refundOf, refundCents, similarTransactionIds: similar ? similar.map(item => item.transactionId) : [], treatment, note};
+    status: redemption ? "用户确认核销" : similar ? "用户确认购买" : "原文未列交易/核销状态", includedCents, budgetCents: includedCents, fixedKey: null,
+    refundOf, refundCents, redemption, purchaseOf, similarTransactionIds: similar ? similar.map(item => item.transactionId) : [], treatment, note};
 });
 
 function summarizeNovemberOneDouyin() {
@@ -108,6 +115,7 @@ function summarizeNovemberOneDouyin() {
     matchedRefundCents: sum(rows.filter(row => row.refundOf)),
     unmatchedRefundCents: sum(rows.filter(row => row.direction === "收入" && !row.refundOf)),
     dailyCents: sum(rows, "budgetCents"), similarGroupCount: novemberOneDouyinSimilarGroups.length,
-    possibleDuplicateCents: novemberOneDouyinSimilarGroups.reduce((total, group) => total + group[0].cents, 0)
+    redemptionExcludedCents: sum(rows.filter(row => row.redemption)),
+    refundAdjustmentCents: -sum(rows.filter(row => row.includedCents < 0), "includedCents")
   };
 }
