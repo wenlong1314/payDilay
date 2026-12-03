@@ -1,4 +1,4 @@
-// 11月按月消费口径合并双方账单和1号补充截图。亲属卡只归2号。
+// 11月按月消费口径合并双方账单、1号补充截图及银行卡流水。亲属卡只归2号。
 const novemberParentMedicalCents = 15000;
 
 function getNovemberSourceRows() {
@@ -7,7 +7,8 @@ function getNovemberSourceRows() {
     ...novemberTwoWechatTransactions.map(row => ({...row, owner: "2号", channel: "微信"})),
     ...oneNovemberDecemberAlipayTransactions.filter(row => row.month === "2026-11"),
     ...oneNovemberDecemberWechatTransactions.filter(row => row.month === "2026-11"),
-    ...oneSupplementTransactions.filter(row => row.month === "2026-11")
+    ...oneSupplementTransactions.filter(row => row.month === "2026-11"),
+    ...novemberOneBankTransactions
   ];
 }
 
@@ -37,6 +38,7 @@ function summarizeNovember() {
   const oneAlipay = summarizeOneAlipay("2026-11");
   const oneWechat = summarizeOneWechat("2026-11");
   const supplement = summarizeOneSupplement("2026-11");
+  const oneBank = summarizeNovemberOneBank();
   const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
   const rows = getNovemberSourceRows();
   const oneDailyCents = sum(rows.filter(row => row.owner === "1号"), "budgetCents");
@@ -54,8 +56,8 @@ function summarizeNovember() {
     countedCashCents: actualIncludedCents + oneWechat.prepaidCents,
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
-    alipay, wechat, oneAlipay, oneWechat, supplement,
-    scope: "双方支付宝和微信、1号补充银行卡/信用卡/京东/美团截图已录，三笔银行卡间转账已排除，未匹配退款单列待核对；其余固定支出待补充"
+    alipay, wechat, oneAlipay, oneWechat, supplement, oneBank,
+    scope: "双方支付宝和微信、1号补充截图及14笔银行卡流水已录；银行卡间转账、重复房租、投资及还款已排除，金融扣款和退款待核对，其余固定支出待补充"
   };
 }
 

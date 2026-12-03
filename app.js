@@ -246,7 +246,7 @@ function renderPersonSummary(owner, month) {
     ? owner === "1号" ? "本次附带12月1日支付宝消费139元。花呗、京东白条和美团月付还款共6014.72元及余额宝收益0.99元不计消费；亲属卡60元仅在2号展示。其余12月账单待补充。"
       : "本次只附带1号付款方提供的亲属卡60元，按要求只归2号。2号12月原始微信及其他账单待提供，同号记录后续不得重复加入。"
     : month === "2026-11"
-    ? owner === "1号" ? "已录支付宝、微信、京东和美团。补充消费991.19元已含在本页，信用卡8笔166.60元已含微信不另加；47000元、8766.09元、21000元共76766.09元已确认是银行卡间转账，全部忽略，不计消费，也不再列待核对。美团退款9.90元原单仍待匹配。5笔亲属卡313.90元只归2号；已录房租27600元中4600元归固定、23000元预付。关闭订单与退款成对剔除，已付待收货894.39元暂计；还款与夫妻转账不计消费。菲儿19.90元与11元收款是否退款仍待确认。"
+    ? owner === "1号" ? "已录支付宝、微信、京东、美团及银行卡。新银行卡两笔交通充值共200元计本页，幼儿园1565元归固定；房租27600元和美团还款34.40元已匹配旧记录，不重复加。黄金1336.03元、信用卡还款511.90元和转入款不计消费；携程285.87元、海豚1188.06元用途待核对暂不计。三笔跨卡转账76766.09元已确认忽略。5笔亲属卡313.90元只归2号。房租当月4600元、预付23000元不变；已付待收货894.39元暂计。美团退款9.90元及菲儿两笔收款是否退款仍待核对。"
       : "已录入支付宝与微信。亲属卡313.90元按最新要求只归2号，已与1号同交易号记录匹配。北京电费200元、母亲生活费1200元和话费200元归固定；内部转账1420元、重复泰康医保140.60元、还款及失败记录不计消费。红包收入20.57元不冲减支出。河南电费50元暂列非固定待核对。"
     : month === "2026-10"
     ? owner === "1号"
@@ -303,7 +303,7 @@ function showView(target) {
   document.getElementById("page-title").textContent = december && target === "overview" ? "12月已录支出" : november && target === "overview" ? "11月已录支出" : october && target === "overview" ? "10月支出汇总" : viewTitles[target];
   document.getElementById("month-caption").textContent = `家庭支出 · ${monthLabel}`;
   document.getElementById("sidebar-month").textContent = monthLabel;
-  document.getElementById("fixed-caption").textContent = december ? "12月固定项目待提供，不视为零支出" : november ? "11月房租按月分摊，生活费、话费及电费按实付，父母医保沿用150元标准，其余待补充" : october ? "10月社保和小班费已替换，重复泰康医保已剔除" : "9月固定支出";
+  document.getElementById("fixed-caption").textContent = december ? "12月固定项目待提供，不视为零支出" : november ? "11月房租按月分摊，小班1565元、生活费、话费及电费按实付，父母医保沿用150元标准，其余待补充" : october ? "10月社保和小班费已替换，重复泰康医保已剔除" : "9月固定支出";
   renderFixedList();
   if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
   const filter = document.querySelector(".filter-button.is-active").dataset.filter;
@@ -325,7 +325,7 @@ document.getElementById("december-details-button").addEventListener("click", () 
 
 function renderNovemberTable() {
   const report = summarizeNovember();
-  document.querySelector("#view-details .eyebrow").textContent = "2026 年 11 月 · 双方账单与1号补充截图";
+  document.querySelector("#view-details .eyebrow").textContent = "2026 年 11 月 · 双方账单、补充截图及银行卡流水";
   document.querySelector(".filter-group").hidden = true;
   document.getElementById("details-title").textContent = "双方流水 · 亲属卡仅在2号展示";
   document.querySelector(".expense-table thead").innerHTML = '<tr><th>日期/项目</th><th>处理/类别</th><th>归属</th><th>付款方式</th><th class="amount-cell">原始/计入金额</th><th>核对说明</th></tr>';
@@ -333,7 +333,7 @@ function renderNovemberTable() {
   document.getElementById("expense-table-body").innerHTML = rows.map(row => `
     <tr><td>${escapeText(row.date)}<br>${escapeText(row.party)}</td><td>${escapeText(row.treatment)}<br>${escapeText(row.category)}</td><td>${escapeText(row.owner)}</td>
     <td>${escapeText(row.channel)} · ${escapeText(row.payment || "未列")}</td><td class="amount-cell">原始：${formatMoney(row.cents / 100)}<br>计入：${formatMoney(row.includedCents / 100)}</td>
-    <td>${escapeText(row.description)}<br>${row.sourceCategory ? `原分类：${escapeText(row.sourceCategory)}` : `交易类型：${escapeText(row.method)}`}；${escapeText(row.direction)}；${escapeText(row.status)}<br>${row.idIsLocal ? "截图核对编号（非交易号）" : "交易号"}：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
+    <td>${escapeText(row.description)}<br>${row.sourceCategory ? `原分类：${escapeText(row.sourceCategory)}` : `交易类型：${escapeText(row.method)}`}；${escapeText(row.direction)}；${escapeText(row.status)}<br>${row.idIsLocal ? "本地核对编号（非交易号）" : "交易号"}：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
   `).join("") + `<tr><td>11月固定标准</td><td>父母医保 · 保险</td><td>父母</td><td>固定标准，非新增流水</td><td class="amount-cell">计入：${formatMoney(report.fixedStandardCents / 100)}</td><td>沿用已确认的父母医保150元标准；重复泰康140.60元已剔除，不再叠加。不是另一笔银行卡交易。</td></tr>`;
   document.getElementById("table-summary").textContent = `11月原始${report.rawCount}条，1号5条亲属卡付款方记录已折叠，亲属卡只在2号条目展示。计入${report.includedCount}笔流水的当月分摊金额${formatMoney(report.actualIncludedCents / 100)}，另保留医保标准${formatMoney(report.fixedStandardCents / 100)}；合计${formatMoney(report.totalCents / 100)} = 固定${formatMoney(report.fixedCents / 100)} + 1号非固定${formatMoney(report.oneDailyCents / 100)} + 2号非固定${formatMoney(report.twoDailyCents / 100)}。房租余下预付${formatMoney(report.prepaidCents / 100)}单列，不再加总；其他账单待补充，不是11月全家总额。`;
 }
@@ -344,8 +344,10 @@ function renderNovember() {
     document.getElementById(id).textContent = formatMoney(cents / 100);
   }
   document.getElementById("november-summary-equation").textContent = `11月已录 ${formatMoney(report.totalCents / 100)} = 固定 ${formatMoney(report.fixedCents / 100)} + 1号非固定 ${formatMoney(report.oneDailyCents / 100)} + 2号非固定 ${formatMoney(report.twoDailyCents / 100)}；其他渠道和固定项目待补充。`;
-  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条记录：1号支付宝${report.oneAlipay.rawCount}条、微信${report.oneWechat.rawCount}条及补充截图${report.supplement.rawCount}条，2号支付宝${report.alipay.rawCount}条、微信${report.wechat.rawCount}条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)} + 京东${formatMoney(report.supplement.jdCents / 100)} + 美团${formatMoney(report.supplement.meituanCents / 100)}。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。收入不抵消费，还款不重复计入。`;
+  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条记录：1号支付宝${report.oneAlipay.rawCount}条、微信${report.oneWechat.rawCount}条、补充截图${report.supplement.rawCount}条及银行卡${report.oneBank.rawCount}条，2号支付宝${report.alipay.rawCount}条、微信${report.wechat.rawCount}条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)} + 京东${formatMoney(report.supplement.jdCents / 100)} + 美团${formatMoney(report.supplement.meituanCents / 100)} + 银行卡${formatMoney(report.oneBank.dailyCents / 100)}。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。收入不抵消费，还款不重复计入。`;
   document.getElementById("november-internal-transfers").textContent = `银行卡0721：11月2日47,000元、11月11日8,766.09元及21,000元，共${report.supplement.internalTransferCount}笔${formatMoney(report.supplement.internalTransferCents / 100)}，已确认均转到另一张卡，按银行卡间转账忽略，不计家庭支出。此前疑似房租及用途待核对标记已撤销；原流水仅保留用于核对，不新增房租或预付款。`;
+  document.getElementById("november-bank-audit").textContent = `新增银行卡14笔：幼儿园${formatMoney(report.oneBank.fixedCents / 100)}归固定，两笔交通充值${formatMoney(report.oneBank.dailyCents / 100)}归1号非固定。27,600元房租与微信、34.40元美团扣款与月付还款匹配，不重复计入；47,000元到账匹配0721同日转出。黄金定投${formatMoney(report.oneBank.investmentCents / 100)}单列投资，信用卡还款511.90元不作新消费。公积金2,000元、工资5,396.39元单列，杨文龙转入10,900元按家庭转入处理，均不抵减消费；本月尚无已确认社保扣款与工资配对。`;
+  document.getElementById("november-bank-pending").textContent = `待核对金融扣款：11月2日携程金融-趣游保理285.87元，11月6日深圳海豚小额贷款1,188.06元，共${formatMoney(report.oneBank.pendingCents / 100)}。尚未确认是还款、利息还是消费，暂在已录消费合计之外，确认后再调整。信用卡511.90元对应账期及完整原消费待补充。`;
   const grouped = new Map();
   getNovemberIncludedRows().forEach(row => grouped.set(row.category, (grouped.get(row.category) || 0) + row.includedCents));
   const sorted = [...grouped].sort((a, b) => b[1] - a[1]);

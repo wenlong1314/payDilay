@@ -88,11 +88,11 @@
           <div><p class="eyebrow">2026年11月 · 多渠道已录，部分待核对</p><h2 id="november-title">1号、2号支出汇总</h2></div>
           <button class="print-button" type="button" id="november-details-button">查看流水与去重记录</button>
         </div>
-        <p class="audit-intro">已录双方支付宝与微信，并补充1号银行卡、信用卡、京东与美团截图。下方按月计支出，包含父母医保150元标准，不代表11月全家总支出；三笔银行卡间转账已确认并排除，未匹配退款单列待核对，未提供账单不视为零。12月记录另页保存。</p>
+        <p class="audit-intro">已录双方支付宝与微信、1号补充截图及14笔银行卡流水。下方按月计支出，包含父母医保150元标准，不代表11月全家总支出；银行卡间转账、重复房租、还款和黄金投资已排除，金融扣款及未匹配退款单列待核对。12月记录另页保存。</p>
         <div class="metric-grid" aria-label="11月本次已录汇总">
           <article class="metric-card metric-total"><span class="metric-label">11月已录支出 · 按月</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">固定 + 1号非固定 + 2号非固定</span></article>
           <article class="metric-card"><span class="metric-label">已录固定支出 · 部分</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">含当月房租4,600元，其余未提供项目待补充</span></article>
-          <article class="metric-card"><span class="metric-label">1号已录非固定支出</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">支付宝 + 微信 + 京东 + 美团</span></article>
+          <article class="metric-card"><span class="metric-label">1号已录非固定支出</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">支付宝 + 微信 + 京东 + 美团 + 银行卡</span></article>
           <article class="metric-card"><span class="metric-label">2号已录非固定支出</span><strong class="metric-value" id="november-daily"></strong><span class="metric-note">支付宝 + 微信，固定项不重复计入</span></article>
         </div>
         <p class="summary-equation" id="november-summary-equation"></p>
@@ -101,6 +101,8 @@
           <h3 id="supplement-review-title">补充账单 · 去重与核对</h3>
           <p>1号新增京东864.19元（药品654.70元、奶粉209.49元）与美团餐饮127元，共991.19元，已计入上方合计。信用卡8595的8笔166.60元已含微信，不再加总；白条和月付还款均排除。</p>
           <p id="november-internal-transfers"></p>
+          <p id="november-bank-audit"></p>
+          <p id="november-bank-pending"></p>
           <p>美团律师服务退款9.90元尚无原订单，单列待匹配，暂不抵减两笔绿茶消费。银行卡入账30,544元和23,976元尚未确认性质，不自动抵减支出。</p>
           <p>京东截图下方仅显示10月汇总375.20元、白条还款2,441.97元，未展示消费明细，暂未据此改动10月数据。截图均按可见范围核对，不代表完整银行卡或信用卡账单。</p>
         </section>
@@ -112,7 +114,7 @@
           <section class="panel" aria-labelledby="november-review-title">
             <div class="section-heading"><h3 id="november-review-title">核对说明</h3></div>
             <p id="november-audit"></p>
-            <p>固定已录房租4,600元、电费200元、母亲生活费1,200元、话费200元及父母医保标准150元。房租实付27,600元相当于6个月，原备注“26年11月到27年5月”的具体覆盖截止日待核对。房贷、小班、社保等未提供项目暂不自动补入。</p>
+            <p>固定已录房租4,600元、孩子小班1,565元、电费200元、母亲生活费1,200元、话费200元及父母医保标准150元。房租实付27,600元相当于6个月，原备注“26年11月到27年5月”的具体覆盖截止日待核对。房贷及社保等未提供项目暂不自动补入。</p>
             <p>1号支付宝已排除4组关闭订单及退款共462.58元，已支付待收货894.39元暂计。夫妻转账两边共1,420元匹配为内部资金流转；5笔亲属卡313.90元只归2号。菲儿转入19.90元和11元未确认是退款，暂按收入单列，原付款保留。</p>
             <p>河南电费50元暂列非固定居住支出，是否属于已有固定电费待核对。欧莱雅536元按商品暂归日用百货，原始分类保留。2号个人好医保25.42元暂保留，不直接认定与父母医保重复。</p>
             <p>Mastercard(7899)本次支付宝与微信消费：<strong id="november-mastercard"></strong>，已含在合计中，不再另加；此数不代表整张卡的完整账单。</p>
@@ -374,6 +376,7 @@
   <script src="one-november-december-alipay-data.js"></script>
   <script src="one-november-december-wechat-data.js"></script>
   <script src="one-supplement-data.js"></script>
+  <script src="november-one-bank-data.js"></script>
   <script src="november-two-data.js"></script>
   <script src="app.js"></script>
 </body>
