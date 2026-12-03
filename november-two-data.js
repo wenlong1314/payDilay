@@ -1,4 +1,4 @@
-// 11月按月消费口径合并四份账单。亲属卡只归2号，父母医保保留已确认标准。
+// 11月按月消费口径合并双方账单和1号补充截图。亲属卡只归2号。
 const novemberParentMedicalCents = 15000;
 
 function getNovemberSourceRows() {
@@ -6,7 +6,8 @@ function getNovemberSourceRows() {
     ...novemberTwoAlipayTransactions.map(row => ({...row, owner: "2号", channel: "支付宝"})),
     ...novemberTwoWechatTransactions.map(row => ({...row, owner: "2号", channel: "微信"})),
     ...oneNovemberDecemberAlipayTransactions.filter(row => row.month === "2026-11"),
-    ...oneNovemberDecemberWechatTransactions.filter(row => row.month === "2026-11")
+    ...oneNovemberDecemberWechatTransactions.filter(row => row.month === "2026-11"),
+    ...oneSupplementTransactions.filter(row => row.month === "2026-11")
   ];
 }
 
@@ -35,9 +36,10 @@ function summarizeNovember() {
   const wechat = summarizeNovemberTwoWechat();
   const oneAlipay = summarizeOneAlipay("2026-11");
   const oneWechat = summarizeOneWechat("2026-11");
+  const supplement = summarizeOneSupplement("2026-11");
   const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
   const rows = getNovemberSourceRows();
-  const oneDailyCents = oneAlipay.dailyCents + oneWechat.dailyCents;
+  const oneDailyCents = sum(rows.filter(row => row.owner === "1号"), "budgetCents");
   const twoDailyCents = alipay.dailyCents + wechat.dailyCents;
   const actualIncludedCents = sum(rows, "includedCents");
   return {
@@ -52,8 +54,8 @@ function summarizeNovember() {
     countedCashCents: actualIncludedCents + oneWechat.prepaidCents,
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
-    alipay, wechat, oneAlipay, oneWechat,
-    scope: "1号与2号支付宝和微信已录入，其他渠道及其余固定支出待补充；房租按月分摊，预付款单列"
+    alipay, wechat, oneAlipay, oneWechat, supplement,
+    scope: "双方支付宝和微信、1号补充银行卡/信用卡/京东/美团截图已录，未知转账及退款单列待核对；其余固定支出待补充"
   };
 }
 
@@ -64,7 +66,8 @@ function getDecemberSourceRows() {
     ...oneNovemberDecemberWechatTransactions.filter(row => row.month === "2026-12").map(row => row.familyCard
       ? {...row, owner: "2号", category: "其他", party: "亲属卡消费（商户待补充）", includedCents: row.cents, budgetCents: row.cents,
         treatment: "亲属卡归2号·只计一次", note: "1号付款方提供的亲属卡60元，按用户要求只归2号；12月2号原始微信账单待补充，同号记录后续不得重复添加"}
-      : row)
+      : row),
+    ...oneSupplementTransactions.filter(row => row.month === "2026-12")
   ];
 }
 
@@ -75,7 +78,7 @@ function summarizeDecember() {
     rawCount: rows.length, totalCents: sum(rows), fixedCents: 0,
     oneDailyCents: sum(rows.filter(row => row.owner === "1号")),
     twoDailyCents: sum(rows.filter(row => row.owner === "2号")),
-    repaymentCents: summarizeOneAlipay("2026-12").repaymentCents,
+    repaymentCents: summarizeOneAlipay("2026-12").repaymentCents + summarizeOneSupplement("2026-12").repaymentCents,
     scope: "仅本次附带12月1日记录，12月其余账单及固定支出待补充"
   };
 }

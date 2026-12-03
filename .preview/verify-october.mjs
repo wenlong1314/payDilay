@@ -109,7 +109,7 @@ assert.equal(novemberRows.find(row => row.party === "抖音电商商家").catego
 for (const row of novemberRows) assert.ok(markdown.includes(row.transactionId), row.transactionId);
 for (const amount of ["1,590.84", "1,390.84", "513.85", "1,112.86"]) assert.ok(markdown.includes(amount), amount);
 
-const novemberCombinedSource = novemberSource + "\n" + (await Promise.all(["november-two-wechat-data.js", "one-november-december-alipay-data.js", "one-november-december-wechat-data.js", "november-two-data.js"].map(file => fs.readFile(file, "utf8")))).join("\n");
+const novemberCombinedSource = novemberSource + "\n" + (await Promise.all(["november-two-wechat-data.js", "one-november-december-alipay-data.js", "one-november-december-wechat-data.js", "one-supplement-data.js", "november-two-data.js"].map(file => fs.readFile(file, "utf8")))).join("\n");
 const novemberWechatRows = vm.runInNewContext(`${novemberCombinedSource}\nnovemberTwoWechatTransactions;`);
 const novemberCombined = vm.runInNewContext(`${novemberCombinedSource}\nsummarizeNovember();`);
 assert.deepEqual(JSON.parse(JSON.stringify(novemberCombined.wechat)), {
@@ -118,15 +118,15 @@ assert.deepEqual(JSON.parse(JSON.stringify(novemberCombined.wechat)), {
   fixedCents:140000, dailyCents:99261, includedCents:239261, includedCount:35,
   mastercardCents:78191, mastercardCount:24
 });
-assert.equal(novemberCombined.rawCount, 152);
-assert.equal(novemberCombined.includedCount, 110);
-assert.equal(novemberCombined.dailyCount, 102);
-assert.equal(novemberCombined.totalCents, 1632159);
+assert.equal(novemberCombined.rawCount, 174);
+assert.equal(novemberCombined.includedCount, 114);
+assert.equal(novemberCombined.dailyCount, 106);
+assert.equal(novemberCombined.totalCents, 1731278);
 assert.equal(novemberCombined.fixedCents, 635000);
-assert.equal(novemberCombined.dailyCents, 997159);
-assert.equal(novemberCombined.oneDailyCents, 758814);
+assert.equal(novemberCombined.dailyCents, 1096278);
+assert.equal(novemberCombined.oneDailyCents, 857933);
 assert.equal(novemberCombined.twoDailyCents, 238345);
-assert.equal(novemberCombined.actualIncludedCents, 1617159);
+assert.equal(novemberCombined.actualIncludedCents, 1716278);
 assert.equal(novemberCombined.fixedStandardCents, 15000);
 assert.equal(novemberCombined.mastercardCents, 129576);
 assert.equal(novemberCombined.mastercardCount, 39);
@@ -189,19 +189,65 @@ assert.equal(novemberCombined.countedCashCents - novemberCombined.prepaidCents +
 assert.equal(oneWechatRows.find(row => row.party === "菲儿" && row.direction === "支出").includedCents, 1990);
 assert.equal(oneWechatRows.find(row => row.party === "深互动零壹贰").includedCents, 1100);
 const allNovember = vm.runInNewContext(`${novemberCombinedSource}\ngetNovemberSourceRows();`);
-assert.equal(new Set(allNovember.filter(row => row.includedCents > 0).map(row => row.transactionId)).size, 110);
+assert.equal(new Set(allNovember.filter(row => row.includedCents > 0).map(row => row.transactionId)).size, 114);
 assert.ok(allNovember.every(row => !row.date.startsWith("2026/12") && !row.date.startsWith("2026-12")));
 const decemberReport = vm.runInNewContext(`${novemberCombinedSource}\nsummarizeDecember();`);
-assert.equal(decemberReport.rawCount, 4);
+assert.equal(decemberReport.rawCount, 6);
 assert.equal(decemberReport.totalCents, 19900);
 assert.equal(decemberReport.oneDailyCents, 13900);
 assert.equal(decemberReport.twoDailyCents, 6000);
 assert.equal(decemberReport.fixedCents, 0);
-assert.equal(decemberReport.repaymentCents, 523302);
+assert.equal(decemberReport.repaymentCents, 601472);
 const decemberRows = vm.runInNewContext(`${novemberCombinedSource}\ngetDecemberSourceRows();`);
 assert.equal(decemberRows.find(row => row.familyCard).owner, "2号");
 for (const row of [...oneAlipayRows, ...oneWechatRows]) assert.ok(markdown.includes(row.transactionId), row.transactionId);
 for (const amount of ["16,321.59", "7,588.14", "2,383.45", "6,350.00", "23,000.00", "462.58", "5,233.02"]) assert.ok(markdown.includes(amount), amount);
+
+// Screenshots are evidence, not an additional copy of platform purchases or repayments.
+const supplementRows = vm.runInNewContext(`${novemberCombinedSource}\noneSupplementTransactions;`);
+const supplementBank = vm.runInNewContext(`${novemberCombinedSource}\noneSupplementBankRows;`);
+assert.equal(supplementRows.length, 24);
+assert.equal(supplementRows.filter(row => row.month === "2026-11").length, 22);
+assert.equal(supplementRows.filter(row => row.kind === "expense").length, 4);
+assert.equal(supplementRows.reduce((sum, row) => sum + row.includedCents, 0), 99119);
+assert.ok(supplementRows.filter(row => row.kind !== "expense").every(row => row.includedCents === 0 && row.budgetCents === 0));
+assert.equal(novemberCombined.supplement.pendingTransferCents, 7676609);
+assert.equal(novemberCombined.supplement.unmatchedRefundCents, 990);
+assert.equal(novemberCombined.supplement.jdCents, 86419);
+assert.equal(novemberCombined.supplement.meituanCents, 12700);
+assert.equal(novemberCombined.supplement.repaymentCents, 44659); // 412.19 once, plus 34.40.
+assert.equal(novemberCombined.supplement.duplicateCreditCents, 16660);
+assert.equal(supplementRows.filter(row => row.kind === "duplicate").length, 8);
+for (const duplicate of supplementRows.filter(row => row.kind === "duplicate")) {
+  const original = oneWechatRows.find(row => row.transactionId === duplicate.matchedWechatId);
+  assert.ok(original);
+  assert.equal(original.cents, duplicate.cents);
+  assert.ok(original.date.startsWith(duplicate.date));
+  assert.match(original.payment, /8595/);
+  assert.equal(original.includedCents, original.cents);
+}
+let screenshotBalance = 4704438;
+for (const row of supplementBank) {
+  screenshotBalance += row.signedCents;
+  assert.equal(screenshotBalance, row.balanceCents);
+}
+assert.equal(screenshotBalance, 2373140);
+assert.equal(supplementBank.length, 7);
+assert.equal(supplementBank.filter(row => row.date.startsWith("2026-11") && row.signedCents > 0).reduce((sum, row) => sum + row.signedCents, 0), 5452000);
+assert.equal(supplementBank.filter(row => row.date.startsWith("2026-11") && row.signedCents < 0).reduce((sum, row) => sum - row.signedCents, 0), 7717828);
+const jdRepay = supplementRows.find(row => row.transactionId === "shot-jd-3");
+const jdBankRepay = supplementRows.find(row => row.transactionId === "shot-bank-6");
+assert.equal(jdRepay.cents, jdBankRepay.cents);
+assert.ok(jdBankRepay.date.startsWith(jdRepay.date));
+assert.equal(jdRepay.repaymentGroup, jdBankRepay.repaymentGroup);
+assert.equal(supplementRows.find(row => row.transactionId === "shot-bank-7").cents, supplementRows.find(row => row.transactionId === "shot-jd-1").cents);
+assert.equal(supplementRows.find(row => row.transactionId === "shot-meituan-5").cents, supplementRows.filter(row => row.channel === "美团" && row.kind === "expense").reduce((sum, row) => sum + row.cents, 0));
+assert.equal(supplementRows.find(row => row.kind === "unmatched-refund").includedCents, 0);
+for (const row of supplementRows) {
+  assert.ok(row.idIsLocal);
+  assert.ok(markdown.includes(row.transactionId), row.transactionId);
+}
+for (const amount of ["17,312.78", "8,579.33", "76,766.09", "6,014.72", "991.19"]) assert.ok(markdown.includes(amount), amount);
 
 const browser = await chromium.launch({headless:true, executablePath:"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"});
 try {
@@ -211,7 +257,7 @@ try {
   await page.goto(pathToFileURL(path.resolve("index.html")).href);
   assert.equal(await page.locator("#month-select").inputValue(), "2026-11");
   assert.equal(await page.locator("#view-november").isVisible(), true);
-  assert.equal(await page.locator("#november-total").innerText(), "¥16,321.59");
+  assert.equal(await page.locator("#november-total").innerText(), "¥17,312.78");
   await page.selectOption("#month-select", "2026-10");
   await page.locator("#october-total").getByText("¥23,224.95", {exact:true}).waitFor();
   assert.equal(await page.locator("#october-fixed").innerText(), "¥14,016.17");
@@ -383,21 +429,24 @@ try {
   assert.equal(await page.locator("#view-november").isVisible(), true);
   assert.equal(await page.locator("#view-october").isVisible(), false);
   assert.equal(await page.locator("#november-fixed").innerText(), "¥6,350");
-  assert.equal(await page.locator("#november-one").innerText(), "¥7,588.14");
+  assert.equal(await page.locator("#november-one").innerText(), "¥8,579.33");
   assert.equal(await page.locator("#november-daily").innerText(), "¥2,383.45");
   assert.equal(await page.locator("#november-prepaid").innerText(), "¥23,000");
   assert.equal(await page.locator("#november-mastercard").innerText(), "¥1,295.76");
   const novemberCategories = await page.locator("#november-category-bars .category-amount").allTextContents();
-  assert.equal(novemberCategories.reduce((sum, value) => sum + Math.round(Number(value.replace(/[¥,]/g, ""))*100), 0), 1632159);
+  assert.equal(novemberCategories.reduce((sum, value) => sum + Math.round(Number(value.replace(/[¥,]/g, ""))*100), 0), 1731278);
   const novemberMetricValues = await page.locator("#view-november .metric-value").allTextContents();
   const novemberMetricCents = novemberMetricValues.map(value => Math.round(Number(value.replace(/[¥,]/g, ""))*100));
   assert.equal(novemberMetricCents[0], novemberMetricCents.slice(1).reduce((sum, cents) => sum + cents, 0));
   assert.match(await page.locator("#view-november").innerText(), /不代表11月全家总支出/);
+  assert.match(await page.locator("#november-pending-transfers").innerText(), /76,766.09/);
+  assert.match(await page.locator("#november-pending-transfers").innerText(), /暂不计入/);
   await page.screenshot({path:".preview/november-desktop.png",fullPage:true});
   await page.locator("#november-details-button").click();
-  assert.equal(await page.locator("#expense-table-body tr").count(), 148);
-  assert.match(await page.locator("#table-summary").innerText(), /原始152条/);
-  assert.match(await page.locator("#table-summary").innerText(), /计入110笔流水/);
+  assert.equal(await page.locator("#expense-table-body tr").count(), 170);
+  assert.match(await page.locator("#table-summary").innerText(), /原始174条/);
+  assert.match(await page.locator("#table-summary").innerText(), /计入114笔流水/);
+  assert.match(await page.locator("#expense-table-body").innerText(), /截图核对编号（非交易号）/);
   assert.match(await page.locator("#table-summary").innerText(), /标准¥150/);
   assert.match(await page.locator("#expense-table-body").innerText(), /失败还款/);
   await verifyPerson("person-two", 238345);
@@ -412,8 +461,13 @@ try {
   await verifyCategory("餐饮", 79055);
   await verifyCategory("居住", 25000);
   await verifyCategory("人情往来", 22000);
-  await verifyPerson("person-one", 758814);
-  assert.equal(await page.locator("#person-summary-body tr").count(), 42);
+  await verifyPerson("person-one", 857933);
+  assert.equal(await page.locator("#person-summary-body tr").count(), 46);
+  const oneChannels = await page.locator("#person-summary-channels").innerText();
+  assert.match(oneChannels, /京东/);
+  assert.match(oneChannels, /864.19/);
+  assert.match(oneChannels, /美团/);
+  assert.equal((await page.locator("#person-summary-body").innerText()).includes("手机银行转账"), false);
   const novemberOneBody = await page.locator("#person-summary-body").innerText();
   for (const excluded of ["亲属卡", "A老公", "房东", "交易关闭"]) assert.equal(novemberOneBody.includes(excluded), false, excluded);
   assert.equal(await page.locator("#person-summary-body tr td:nth-child(2)").getByText("花呗", {exact:true}).count(), 0);
@@ -442,8 +496,8 @@ try {
   assert.equal(await page.locator("#december-one").innerText(), "¥139");
   assert.equal(await page.locator("#december-two").innerText(), "¥60");
   await page.locator("#december-details-button").click();
-  assert.equal(await page.locator("#expense-table-body tr").count(), 4);
-  assert.match(await page.locator("#table-summary").innerText(), /还款¥5,233.02不计消费/);
+  assert.equal(await page.locator("#expense-table-body tr").count(), 6);
+  assert.match(await page.locator("#table-summary").innerText(), /还款¥6,014.72不计消费/);
   await verifyPerson("person-one", 13900);
   assert.equal((await page.locator("#person-summary-body").innerText()).includes("亲属卡"), false);
   await verifyPerson("person-two", 6000);
@@ -460,7 +514,7 @@ try {
   await page.locator("[data-view=overview]").click();
   await page.screenshot({path:".preview/december-320.png",fullPage:true});
   assert.equal(errors.length,0,errors.join("\n"));
-  console.log("PASS: November 152 raw records, all family-card charges only in person two, both sides of internal transfers matched, 4 closed-order/refund pairs, pending paid orders, prepaid rent allocation, December separated, all monthly/personal totals and mobile layouts.");
+  console.log("PASS: November 174 records, 24 supplemental screenshot records, 7 bank balances, 8 duplicate credit-card charges matched, unknown transfers/refund separated, JD/Meituan purchases counted once, December 6 records and repayments excluded, personal/category totals and mobile layouts.");
   console.log("PASS: 85 WeChat source rows, family-card exclusions, full/partial refund accounting, fixed phone deduplication, 78 Mastercard charges/2 refunds, 26 Alipay rows, October totals/categories, 21 bank balances, MD figures, September/month navigation, 390px/320px layout, no runtime errors.");
 } finally {
   await browser.close();

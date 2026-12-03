@@ -58,7 +58,7 @@
           <label class="month-control" for="month-select">统计月份
             <select id="month-select">
               <option value="2026-12">2026年12月 · 部分记录</option>
-              <option value="2026-11" selected>2026年11月 · 双方支付宝/微信</option>
+              <option value="2026-11" selected>2026年11月 · 多渠道已录</option>
               <option value="2026-10">2026年10月 · 微信已更新</option>
               <option value="2026-09">2026年9月</option>
             </select>
@@ -71,7 +71,7 @@
 
       <section class="view" id="view-december" aria-labelledby="december-title" hidden>
         <div class="section-heading"><div><p class="eyebrow">2026年12月 · 仅12月1日部分记录</p><h2 id="december-title">12月已录支出</h2></div>
-          <button class="print-button" type="button" id="december-details-button">查看4条记录</button></div>
+          <button class="print-button" type="button" id="december-details-button">查看流水记录</button></div>
         <p class="audit-intro">本次附带的12月记录已单独保存，不混入11月。仅录入支付宝消费139元与亲属卡消费60元，后者只归2号展示；其余消费和固定项目待补充，暂无固定记录不代表零支出。</p>
         <div class="metric-grid">
           <article class="metric-card metric-total"><span class="metric-label">本次已录合计</span><strong class="metric-value" id="december-total"></strong><span class="metric-note">部分记录，非全家完整总额</span></article>
@@ -80,23 +80,30 @@
           <article class="metric-card"><span class="metric-label">2号已录非固定</span><strong class="metric-value" id="december-two"></strong><span class="metric-note">亲属卡只计一次</span></article>
         </div>
         <p class="summary-equation" id="december-summary-equation"></p>
-        <section class="panel"><h3>核对说明</h3><p>花呗还款5,233.02元单列为还款，不计消费；12月账单还款不代表12月消费。余额宝收益0.99元不计消费，也不抵减本月支出。亲属卡60元来源于1号付款方流水，按要求归2号，后续收到2号同号记录不可重复添加。</p></section>
+        <section class="panel statement-review"><h3>核对说明</h3><p>花呗还款5,233.02元、京东白条还款654.70元及美团月付还款127元，合计6,014.72元，不计新增消费。后两笔金额分别与11月京东药品、两笔绿茶餐厅消费吻合，完整订单关联待补充；还款月不等于消费月。余额宝收益0.99元不计消费，也不抵减支出。亲属卡60元只归2号，后续同号记录不可重复添加。</p></section>
       </section>
 
       <section class="view" id="view-november" aria-labelledby="november-title" hidden>
         <div class="section-heading">
-          <div><p class="eyebrow">2026年11月 · 其他渠道仍待补充</p><h2 id="november-title">1号、2号支付宝与微信支出汇总</h2></div>
+          <div><p class="eyebrow">2026年11月 · 多渠道已录，部分待核对</p><h2 id="november-title">1号、2号支出汇总</h2></div>
           <button class="print-button" type="button" id="november-details-button">查看流水与去重记录</button>
         </div>
-        <p class="audit-intro">已录入1号与2号支付宝、微信，其他渠道及其余固定支出待补充。下方按月计支出，包含沿用的父母医保150元标准，不代表11月全家总支出；未提供的账单不视为零。12月1日的4条记录已移至12月。</p>
+        <p class="audit-intro">已录双方支付宝与微信，并补充1号银行卡、信用卡、京东与美团截图。下方按月计支出，包含父母医保150元标准，不代表11月全家总支出；用途不明转账与未匹配退款单列待核对，未提供账单不视为零。12月记录另页保存。</p>
         <div class="metric-grid" aria-label="11月本次已录汇总">
           <article class="metric-card metric-total"><span class="metric-label">11月已录支出 · 按月</span><strong class="metric-value" id="november-total"></strong><span class="metric-note">固定 + 1号非固定 + 2号非固定</span></article>
           <article class="metric-card"><span class="metric-label">已录固定支出 · 部分</span><strong class="metric-value" id="november-fixed"></strong><span class="metric-note">含当月房租4,600元，其余未提供项目待补充</span></article>
-          <article class="metric-card"><span class="metric-label">1号已录非固定支出</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">支付宝 + 微信，亲属卡只归2号</span></article>
+          <article class="metric-card"><span class="metric-label">1号已录非固定支出</span><strong class="metric-value" id="november-one"></strong><span class="metric-note">支付宝 + 微信 + 京东 + 美团</span></article>
           <article class="metric-card"><span class="metric-label">2号已录非固定支出</span><strong class="metric-value" id="november-daily"></strong><span class="metric-note">支付宝 + 微信，固定项不重复计入</span></article>
         </div>
         <p class="summary-equation" id="november-summary-equation"></p>
         <aside class="investment-note" aria-label="房租预付款单列"><span>余下预付房租</span><strong id="november-prepaid"></strong><span class="investment-exclusion">实付27,600元中，当月仅计4,600元；其余单列，不再加入11月支出</span></aside>
+        <section class="panel statement-review" aria-labelledby="supplement-review-title">
+          <h3 id="supplement-review-title">补充账单 · 待核对金额单列</h3>
+          <p>1号新增京东864.19元（药品654.70元、奶粉209.49元）与美团餐饮127元，共991.19元，已计入上方合计。信用卡8595的8笔166.60元已含微信，不再加总；白条和月付还款均排除。</p>
+          <p id="november-pending-transfers"></p>
+          <p>美团律师服务退款9.90元尚无原订单，单列待匹配，暂不抵减两笔绿茶消费。银行卡入账30,544元和23,976元尚未确认性质，不自动抵减支出。</p>
+          <p>京东截图下方仅显示10月汇总375.20元、白条还款2,441.97元，未展示消费明细，暂未据此改动10月数据。截图均按可见范围核对，不代表完整银行卡或信用卡账单。</p>
+        </section>
         <div class="person-summary-grid">
           <section class="panel" aria-labelledby="november-category-title">
             <div class="section-heading"><h3 id="november-category-title">已录支出分类 · 含固定</h3></div>
@@ -366,6 +373,7 @@
   <script src="november-two-wechat-data.js"></script>
   <script src="one-november-december-alipay-data.js"></script>
   <script src="one-november-december-wechat-data.js"></script>
+  <script src="one-supplement-data.js"></script>
   <script src="november-two-data.js"></script>
   <script src="app.js"></script>
 </body>

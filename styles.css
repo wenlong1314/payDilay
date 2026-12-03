@@ -171,7 +171,10 @@ h3 { margin: 0; font-size: 15px; line-height: 1.35; }
 .person-total-card .metric-value { font-size: 32px; }
 .person-total-card p { margin: 12px 0 0; color: var(--muted); line-height: 1.8; }
 .person-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
-.person-summary-grid .panel, .person-detail-panel { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.person-summary-grid .panel, .person-detail-panel, .statement-review { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.statement-review { margin-top: 20px; }
+.statement-review p { color: var(--muted); line-height: 1.7; }
+.statement-review p:last-child { margin-bottom: 0; }
 .person-summary-grid .category-row { grid-template-columns: 65px minmax(40px, 1fr) 96px; }
 .person-detail-panel { margin-top: 20px; }
 .person-detail-panel .section-heading { flex-wrap: wrap; align-items: flex-start; }

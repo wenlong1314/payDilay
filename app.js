@@ -243,10 +243,10 @@ function renderPersonSummary(owner, month) {
   document.getElementById("person-total-label").textContent = ["2026-11", "2026-12"].includes(month) ? "当月已录非固定支出 · 账单待补齐" : "当月非固定支出合计";
   document.getElementById("person-summary-total").textContent = formatMoney(total / 100);
   document.getElementById("person-summary-note").textContent = month === "2026-12"
-    ? owner === "1号" ? "本次只附带12月1日支付宝消费139元。花呗还款5233.02元和余额宝收益0.99元不计消费；亲属卡60元仅在2号展示。其余12月账单待补充。"
+    ? owner === "1号" ? "本次附带12月1日支付宝消费139元。花呗、京东白条和美团月付还款共6014.72元及余额宝收益0.99元不计消费；亲属卡60元仅在2号展示。其余12月账单待补充。"
       : "本次只附带1号付款方提供的亲属卡60元，按要求只归2号。2号12月原始微信及其他账单待提供，同号记录后续不得重复加入。"
     : month === "2026-11"
-    ? owner === "1号" ? "已录支付宝与微信。5笔亲属卡313.90元只归2号，1号剔除；房租27600元中4600元归当月固定、23000元单列预付。关闭订单与对应退款成对剔除，已付待收货894.39元暂计；花呗还款不计消费。夫妻转入1420元不计消费；菲儿19.90元与11元收款未确认是退款，暂保留原付款、收入单列。"
+    ? owner === "1号" ? "已录支付宝、微信、京东和美团。补充消费991.19元已含在本页，信用卡8笔166.60元已含微信不另加；用途不明转账76766.09元、美团未匹配退款9.90元单列待核对，暂不影响本页消费合计。5笔亲属卡313.90元只归2号；房租27600元中4600元归固定、23000元预付。关闭订单与退款成对剔除，已付待收货894.39元暂计；还款与夫妻转账不计消费。菲儿19.90元与11元收款是否退款仍待确认。"
       : "已录入支付宝与微信。亲属卡313.90元按最新要求只归2号，已与1号同交易号记录匹配。北京电费200元、母亲生活费1200元和话费200元归固定；内部转账1420元、重复泰康医保140.60元、还款及失败记录不计消费。红包收入20.57元不冲减支出。河南电费50元暂列非固定待核对。"
     : month === "2026-10"
     ? owner === "1号"
@@ -325,7 +325,7 @@ document.getElementById("december-details-button").addEventListener("click", () 
 
 function renderNovemberTable() {
   const report = summarizeNovember();
-  document.querySelector("#view-details .eyebrow").textContent = "2026 年 11 月 · 双方支付宝与微信，其他渠道待补充";
+  document.querySelector("#view-details .eyebrow").textContent = "2026 年 11 月 · 双方账单与1号补充截图";
   document.querySelector(".filter-group").hidden = true;
   document.getElementById("details-title").textContent = "双方流水 · 亲属卡仅在2号展示";
   document.querySelector(".expense-table thead").innerHTML = '<tr><th>日期/项目</th><th>处理/类别</th><th>归属</th><th>付款方式</th><th class="amount-cell">原始/计入金额</th><th>核对说明</th></tr>';
@@ -333,7 +333,7 @@ function renderNovemberTable() {
   document.getElementById("expense-table-body").innerHTML = rows.map(row => `
     <tr><td>${escapeText(row.date)}<br>${escapeText(row.party)}</td><td>${escapeText(row.treatment)}<br>${escapeText(row.category)}</td><td>${escapeText(row.owner)}</td>
     <td>${escapeText(row.channel)} · ${escapeText(row.payment || "未列")}</td><td class="amount-cell">原始：${formatMoney(row.cents / 100)}<br>计入：${formatMoney(row.includedCents / 100)}</td>
-    <td>${escapeText(row.description)}<br>${row.sourceCategory ? `原分类：${escapeText(row.sourceCategory)}` : `交易类型：${escapeText(row.method)}`}；${escapeText(row.direction)}；${escapeText(row.status)}<br>交易号：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
+    <td>${escapeText(row.description)}<br>${row.sourceCategory ? `原分类：${escapeText(row.sourceCategory)}` : `交易类型：${escapeText(row.method)}`}；${escapeText(row.direction)}；${escapeText(row.status)}<br>${row.idIsLocal ? "截图核对编号（非交易号）" : "交易号"}：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
   `).join("") + `<tr><td>11月固定标准</td><td>父母医保 · 保险</td><td>父母</td><td>固定标准，非新增流水</td><td class="amount-cell">计入：${formatMoney(report.fixedStandardCents / 100)}</td><td>沿用已确认的父母医保150元标准；重复泰康140.60元已剔除，不再叠加。不是另一笔银行卡交易。</td></tr>`;
   document.getElementById("table-summary").textContent = `11月原始${report.rawCount}条，1号5条亲属卡付款方记录已折叠，亲属卡只在2号条目展示。计入${report.includedCount}笔流水的当月分摊金额${formatMoney(report.actualIncludedCents / 100)}，另保留医保标准${formatMoney(report.fixedStandardCents / 100)}；合计${formatMoney(report.totalCents / 100)} = 固定${formatMoney(report.fixedCents / 100)} + 1号非固定${formatMoney(report.oneDailyCents / 100)} + 2号非固定${formatMoney(report.twoDailyCents / 100)}。房租余下预付${formatMoney(report.prepaidCents / 100)}单列，不再加总；其他账单待补充，不是11月全家总额。`;
 }
@@ -344,7 +344,8 @@ function renderNovember() {
     document.getElementById(id).textContent = formatMoney(cents / 100);
   }
   document.getElementById("november-summary-equation").textContent = `11月已录 ${formatMoney(report.totalCents / 100)} = 固定 ${formatMoney(report.fixedCents / 100)} + 1号非固定 ${formatMoney(report.oneDailyCents / 100)} + 2号非固定 ${formatMoney(report.twoDailyCents / 100)}；其他渠道和固定项目待补充。`;
-  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条原始记录：1号支付宝31条、微信39条，2号支付宝40条、微信42条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)}。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。收入不抵消费，花呗还款不重复计入。`;
+  document.getElementById("november-audit").textContent = `保留11月${report.rawCount}条记录：1号支付宝${report.oneAlipay.rawCount}条、微信${report.oneWechat.rawCount}条及补充截图${report.supplement.rawCount}条，2号支付宝${report.alipay.rawCount}条、微信${report.wechat.rawCount}条。1号非固定为支付宝${formatMoney(report.oneAlipay.dailyCents / 100)} + 微信${formatMoney(report.oneWechat.dailyCents / 100)} + 京东${formatMoney(report.supplement.jdCents / 100)} + 美团${formatMoney(report.supplement.meituanCents / 100)}。2号微信支出${formatMoney(report.wechat.outCents / 100)} − 内部转账${formatMoney(report.wechat.internalTransferCents / 100)} − 重复医保${formatMoney(report.wechat.duplicateInsuranceCents / 100)} − 固定生活费及话费${formatMoney(report.wechat.fixedCents / 100)} = 微信非固定${formatMoney(report.wechat.dailyCents / 100)}（含仅归2号的亲属卡313.90元）。收入不抵消费，还款不重复计入。`;
+  document.getElementById("november-pending-transfers").textContent = `银行卡0721三笔转出：11月2日47,000元、11月11日8,766.09元及21,000元，共${formatMoney(report.supplement.pendingTransferCents / 100)}。收款方和用途未显示，暂不计入上方已录消费；待确认是否消费、固定项目或内部转账后再调整。`;
   const grouped = new Map();
   getNovemberIncludedRows().forEach(row => grouped.set(row.category, (grouped.get(row.category) || 0) + row.includedCents));
   const sorted = [...grouped].sort((a, b) => b[1] - a[1]);
@@ -364,13 +365,14 @@ function renderDecemberTable() {
   document.getElementById("expense-table-body").innerHTML = getDecemberSourceRows().map(row => `
     <tr><td>${escapeText(row.date)}<br>${escapeText(row.party)}</td><td>${escapeText(row.treatment)}<br>${escapeText(row.category)}</td><td>${escapeText(row.owner)}</td>
     <td>${escapeText(row.channel)} · ${escapeText(row.payment)}</td><td class="amount-cell">原始：${formatMoney(row.cents / 100)}<br>计入：${formatMoney(row.includedCents / 100)}</td>
-    <td>${escapeText(row.description)}<br>交易号：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
+    <td>${escapeText(row.description)}<br>${row.idIsLocal ? "截图核对编号（非交易号）" : "交易号"}：${escapeText(row.transactionId)}<br>${escapeText(row.note)}</td></tr>
   `).join("");
   document.getElementById("table-summary").textContent = `原始${report.rawCount}条，已录${formatMoney(report.totalCents / 100)} = 1号${formatMoney(report.oneDailyCents / 100)} + 2号亲属卡${formatMoney(report.twoDailyCents / 100)}。还款${formatMoney(report.repaymentCents / 100)}不计消费，固定及其他账单待补充。`;
 }
 
 function renderDecember() {
   const report = summarizeDecember();
+  document.getElementById("december-details-button").textContent = `查看${report.rawCount}条记录`;
   for (const [id, cents] of [["december-total", report.totalCents], ["december-one", report.oneDailyCents], ["december-two", report.twoDailyCents]]) {
     document.getElementById(id).textContent = formatMoney(cents / 100);
   }
