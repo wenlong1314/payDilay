@@ -211,16 +211,18 @@ assert.equal(supplementRows.filter(row => row.month === "2026-11").length, 22);
 assert.equal(supplementRows.filter(row => row.kind === "expense").length, 4);
 assert.equal(supplementRows.reduce((sum, row) => sum + row.includedCents, 0), 99119);
 assert.ok(supplementRows.filter(row => row.kind !== "expense").every(row => row.includedCents === 0 && row.budgetCents === 0));
-assert.equal(novemberCombined.supplement.pendingTransferCents, 2976609);
-assert.equal(novemberCombined.supplement.pendingRentCents, 4700000);
-assert.equal(novemberCombined.supplement.pendingOutflowCents, 7676609);
-const tentativeRent = supplementRows.find(row => row.transactionId === "shot-bank-1");
-assert.equal(tentativeRent.kind, "pending-rent");
-assert.equal(tentativeRent.includedCents, 0);
-assert.equal(tentativeRent.budgetCents, 0);
-assert.equal(tentativeRent.fixedKey, null);
-assert.match(tentativeRent.note, /27600元房租/);
-assert.match(tentativeRent.treatment, /疑似半年房租/);
+assert.equal(novemberCombined.supplement.internalTransferCents, 7676609);
+assert.equal(novemberCombined.supplement.internalTransferCount, 3);
+for (const id of ["shot-bank-1", "shot-bank-3", "shot-bank-4"]) {
+  const transfer = supplementRows.find(row => row.transactionId === id);
+  assert.equal(transfer.kind, "internal-transfer");
+  assert.equal(transfer.includedCents, 0);
+  assert.equal(transfer.budgetCents, 0);
+  assert.equal(transfer.fixedKey, null);
+  assert.equal(transfer.category, "资金流转");
+  assert.match(transfer.treatment, /银行卡间转账·不计消费/);
+}
+assert.equal(supplementRows.filter(row => ["pending", "pending-rent"].includes(row.kind)).length, 0);
 assert.equal(novemberCombined.supplement.unmatchedRefundCents, 990);
 assert.equal(novemberCombined.supplement.jdCents, 86419);
 assert.equal(novemberCombined.supplement.meituanCents, 12700);
@@ -448,11 +450,9 @@ try {
   const novemberMetricCents = novemberMetricValues.map(value => Math.round(Number(value.replace(/[¥,]/g, ""))*100));
   assert.equal(novemberMetricCents[0], novemberMetricCents.slice(1).reduce((sum, cents) => sum + cents, 0));
   assert.match(await page.locator("#view-november").innerText(), /不代表11月全家总支出/);
-  assert.match(await page.locator("#november-pending-transfers").innerText(), /76,766.09/);
-  assert.match(await page.locator("#november-pending-transfers").innerText(), /29,766.09/);
-  assert.match(await page.locator("#november-pending-transfers").innerText(), /应该是半年房租/);
-  assert.match(await page.locator("#november-pending-transfers").innerText(), /暂不替换/);
-  assert.match(await page.locator("#november-pending-transfers").innerText(), /暂不计入/);
+  assert.match(await page.locator("#november-internal-transfers").innerText(), /76,766.09/);
+  assert.match(await page.locator("#november-internal-transfers").innerText(), /已确认均转到另一张卡/);
+  assert.match(await page.locator("#november-internal-transfers").innerText(), /不计家庭支出/);
   await page.screenshot({path:".preview/november-desktop.png",fullPage:true});
   await page.locator("#november-details-button").click();
   assert.equal(await page.locator("#expense-table-body tr").count(), 170);
@@ -526,7 +526,7 @@ try {
   await page.locator("[data-view=overview]").click();
   await page.screenshot({path:".preview/december-320.png",fullPage:true});
   assert.equal(errors.length,0,errors.join("\n"));
-  console.log("PASS: November 174 records, 24 supplemental screenshot records, 7 bank balances, 8 duplicate credit-card charges matched, unknown transfers/refund separated, JD/Meituan purchases counted once, December 6 records and repayments excluded, personal/category totals and mobile layouts.");
+  console.log("PASS: November 174 records, 24 supplemental screenshot records, 7 bank balances, 8 duplicate credit-card charges matched, 3 confirmed internal transfers excluded, unmatched refund separated, JD/Meituan purchases counted once, December 6 records and repayments excluded, personal/category totals and mobile layouts.");
   console.log("PASS: 85 WeChat source rows, family-card exclusions, full/partial refund accounting, fixed phone deduplication, 78 Mastercard charges/2 refunds, 26 Alipay rows, October totals/categories, 21 bank balances, MD figures, September/month navigation, 390px/320px layout, no runtime errors.");
 } finally {
   await browser.close();

@@ -8,23 +8,22 @@ const oneSupplementSources = {
 };
 
 const oneSupplementBankRows = [
-  ["2026-11-02 11:43:28", "手机银行转账", -4700000, 4438, "pending-rent"],
+  ["2026-11-02 11:43:28", "手机银行转账", -4700000, 4438, "internal-transfer"],
   ["2026-11-06 15:57:00", "谭斌-谭斌提交的付款单", 3054400, 3058838, "income"],
-  ["2026-11-11 11:44:37", "手机银行转账", -876609, 2182229, "pending"],
-  ["2026-11-11 14:48:03", "手机银行转账", -2100000, 82229, "pending"],
+  ["2026-11-11 11:44:37", "手机银行转账", -876609, 2182229, "internal-transfer"],
+  ["2026-11-11 14:48:03", "手机银行转账", -2100000, 82229, "internal-transfer"],
   ["2026-11-16 10:39:13", "银联入账：谭斌提交的…", 2397600, 2479829, "income"],
   ["2026-11-21 09:10:07", "网银在线-平台商户", -41219, 2438610, "repayment"],
   ["2026-12-01 19:39:35", "网银在线-京东白条", -65470, 2373140, "repayment"]
 ].map(([date, party, signedCents, balanceCents, kind], index) => ({
   transactionId: `shot-bank-${index + 1}`, date, party, signedCents, balanceCents, kind,
   channel: "银行卡", payment: "借记卡(0721)", cents: Math.abs(signedCents),
-  direction: signedCents > 0 ? "收入" : "支出", category: kind === "pending-rent" ? "居住" : "待核对", includedCents: 0,
-  treatment: kind === "pending-rent" ? "疑似半年房租·待核对" : kind === "pending" ? "转账用途待核对·暂不计" : kind === "income" ? "入账单列·不抵消费" : "还款·不计消费",
+  direction: signedCents > 0 ? "收入" : "支出", category: "资金流转", includedCents: 0,
+  treatment: kind === "internal-transfer" ? "银行卡间转账·不计消费" : kind === "income" ? "入账单列·不抵消费" : "还款·不计消费",
   description: party,
   repaymentGroup: kind === "repayment" ? (date.startsWith("2026-11") ? "jd-nov-repay" : "jd-dec-repay") : null,
   matchedRecords: kind === "repayment" ? [date.startsWith("2026-11") ? "shot-jd-3" : "shot-jd-1"] : [],
-  note: kind === "pending-rent" ? "用户补充：47000元应该是半年房租，暂记疑似房租。与11月16日微信已录27600元房租的关系、实际租期及是否含押金尚未确认；现有月租4600元×6为27600元，不能直接替换、叠加或重新分摊，暂不计消费或已确认预付"
-    : kind === "pending" ? "用户补充：这笔用途仍不确定。截图未列收款方，不能认定为消费、社保或内部转账；待确认后再归类，不在已录消费合计中"
+  note: kind === "internal-transfer" ? "用户最新确认：47000元、8766.09元、21000元均转到另一张卡，按银行卡之间的内部转账忽略，不计家庭消费；撤销此前疑似房租和用途待核对标记。保留原流水用于余额核对，不新增房租、预付或收入"
     : kind === "income" ? "保留截图原摘要；未确认是工资或其他款项，不自动抵减支出"
     : date.startsWith("2026-11") ? "与京东11月21日09:10白条412.19元还款及小金库转入为同一资金链，均不作新增消费"
     : "明确为白条还款；金额与11月15日京东药品654.70元一致，疑似对应，订单关联待完整账单确认；不在12月重复计消费",
@@ -87,9 +86,8 @@ function summarizeOneSupplement(month) {
     dailyCents: rows.reduce((total, row) => total + row.budgetCents, 0),
     jdCents: sum(rows.filter(row => row.channel === "京东" && row.kind === "expense")),
     meituanCents: sum(rows.filter(row => row.channel === "美团" && row.kind === "expense")),
-    pendingTransferCents: sum(rows.filter(row => row.kind === "pending")),
-    pendingRentCents: sum(rows.filter(row => row.kind === "pending-rent")),
-    pendingOutflowCents: sum(rows.filter(row => ["pending", "pending-rent"].includes(row.kind))),
+    internalTransferCents: sum(rows.filter(row => row.kind === "internal-transfer")),
+    internalTransferCount: rows.filter(row => row.kind === "internal-transfer").length,
     unmatchedRefundCents: sum(rows.filter(row => row.kind === "unmatched-refund")),
     duplicateCreditCents: sum(rows.filter(row => row.kind === "duplicate")),
     repaymentCents: [...uniqueRepayments.values()].reduce((total, cents) => total + cents, 0)

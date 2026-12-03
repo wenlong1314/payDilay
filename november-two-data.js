@@ -55,7 +55,7 @@ function summarizeNovember() {
     mastercardCents: alipay.mastercardCents + wechat.mastercardCents,
     mastercardCount: alipay.mastercardCount + wechat.mastercardCount,
     alipay, wechat, oneAlipay, oneWechat, supplement,
-    scope: "双方支付宝和微信、1号补充银行卡/信用卡/京东/美团截图已录，未知转账及退款单列待核对；其余固定支出待补充"
+    scope: "双方支付宝和微信、1号补充银行卡/信用卡/京东/美团截图已录，三笔银行卡间转账已排除，未匹配退款单列待核对；其余固定支出待补充"
   };
 }
 
